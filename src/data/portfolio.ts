@@ -1,12 +1,3 @@
-export interface HeroChip {
-  label: string;
-  href: string;
-  x: string;
-  y: string;
-  delay: string;
-  depth: number;
-}
-
 export interface BenchmarkRow {
   metric: string;
   baseline?: string;
@@ -35,7 +26,7 @@ export interface DrillScenario {
 export interface DrillConfig {
   ariaLabel: string;
   tiers: string[];
-  nodes: { id: string; label: string; x: number; y: number; group?: 'primary' | 'secondary' | 'control' }[];
+  nodes: { id: string; label: string; x: number; y: number }[];
   edges: [string, string][];
   scenarios: DrillScenario[];
   note: string;
@@ -44,22 +35,22 @@ export interface DrillConfig {
 export interface ProjectSection {
   heading: string;
   body: string[];
-  light?: boolean;
 }
 
 export interface ProjectItem {
-  index: string;
+  adrCode: string;
   slug: string;
+  domain: 'Resiliency & GitOps' | 'Autoscaling' | 'Security & CSPM' | 'Open Source';
+  featured?: boolean;
   title: string;
   shortTitle: string;
   summary: string;
   heroDescription: string;
   repoUrl?: string;
   repoName?: string;
-  device: 'laptop' | 'phone';
-  alternate?: boolean;
   tags: string[];
-  screenTheme: 'multicloud' | 'surge' | 'cspm' | 'quarantine' | 'opensource';
+  blueprintKind: 'multicloud' | 'surge' | 'cspm' | 'quarantine' | 'opensource';
+  headlineMetric: { value: string; label: string };
   highlights: { label: string; value: string }[];
   benchmarks?: {
     caption: string;
@@ -82,54 +73,136 @@ export interface OpenSourcePR {
   summary: string;
 }
 
+export interface RunbookSample {
+  id: string;
+  name: string;
+  command: string;
+  projectSlug: string;
+  subtitle: string;
+  lines: { prefix: string; text: string; tone?: 'ok' | 'amber' | 'err' | 'muted' }[];
+  resultBadge: string;
+}
+
+export interface CapabilityPillar {
+  code: string;
+  title: string;
+  description: string;
+  tools: string[];
+}
+
 export const SITE_CONFIG = {
   name: 'Rohith Karra',
   fullName: 'Rohith Reddy Karra',
-  role: 'DevOps · SRE · Cloud Platform',
-  title: 'Rohith Karra | Engineer · Cloud, SRE + DevSecOps',
+  role: 'DevOps · SRE · Cloud Platform Engineer',
+  title: 'Rohith Reddy Karra — Cloud Platform, SRE & DevSecOps Engineer',
   description:
-    'Portfolio of Rohith Reddy Karra — DevOps, Site Reliability, and Cloud Platform Engineer building multi-cloud Kubernetes resilience, predictive autoscaling, automated cloud security, and CNCF open-source infrastructure.',
+    'Portfolio of Rohith Reddy Karra — DevOps, Site Reliability, and Cloud Platform Engineer building multi-cloud Kubernetes resilience, predictive KEDA autoscaling, automated cloud security posture, and upstream CNCF infrastructure.',
   email: 'rohitreddy637@gmail.com',
   github: 'https://github.com/RohitKarra',
   githubHandle: 'RohitKarra',
   linkedin: 'https://www.linkedin.com/in/rohith-reddy-karra-544450173/',
   avatarUrl: 'https://avatars.githubusercontent.com/u/93807025?v=4',
-  disciplines: ['Cloud & SRE', 'Kubernetes', 'DevSecOps', 'GitOps', 'Platform'],
 };
 
-export const HERO_CHIPS: HeroChip[] = [
-  { label: 'Kubernetes', href: '/projects/multicloud-gitops', x: '8%', y: '21%', delay: '0s', depth: 22 },
-  { label: 'Terraform', href: '/projects/multicloud-gitops', x: '73%', y: '16%', delay: '0.18s', depth: 14 },
-  { label: 'KEDA', href: '/projects/kube-surge-gate', x: '83%', y: '58%', delay: '0.1s', depth: 28 },
-  { label: 'OPA / Rego', href: '/projects/cspm-drift-sentinel', x: '9%', y: '63%', delay: '0.28s', depth: 15 },
-  { label: 'Flux CD', href: '/projects/open-source', x: '70%', y: '80%', delay: '0.36s', depth: 19 },
-  { label: 'OpenTelemetry', href: '/projects/open-source', x: '20%', y: '84%', delay: '0.14s', depth: 25 },
+export const HERO_SLOS = [
+  { value: '607.5 ms', label: 'Multi-cloud failover p99 (0 lost writes)' },
+  { value: '−98.6%', label: 'HTTP 504 surge timeout reduction' },
+  { value: '2,596 / s', label: 'Perimeter threat scan throughput' },
+  { value: '10 PRs', label: 'Upstream CNCF & IaC security fixes' },
 ];
 
-export const TOOLBOX_ROW_1 = [
-  { name: 'Kubernetes', fill: true },
-  { name: 'Terraform', fill: false },
-  { name: 'AWS EKS', fill: false },
-  { name: 'GCP GKE', fill: true },
-  { name: 'Flux CD', fill: false },
-  { name: 'Argo Rollouts', fill: false },
-  { name: 'Crossplane', fill: true },
-  { name: 'OPA / Rego', fill: false },
-  { name: 'KEDA', fill: false },
-  { name: 'Helm', fill: true },
+export const CAPABILITY_PILLARS: CapabilityPillar[] = [
+  {
+    code: '01 // PLATFORM & GITOPS',
+    title: 'Multi-Cloud Kubernetes & IaC',
+    description:
+      'Modular AWS EKS and GCP GKE infrastructure reconciled from single-source GitOps pipelines with zero manual drift.',
+    tools: ['Kubernetes', 'Terraform', 'AWS EKS', 'GCP GKE', 'Flux CD', 'Argo Rollouts', 'Crossplane', 'Helm'],
+  },
+  {
+    code: '02 // RELIABILITY & SCALE',
+    title: 'Predictive Autoscaling & Chaos Verification',
+    description:
+      'Shift-left concurrency testing, leading-signal KEDA scaling on queue depth, and automated CI release gates before production.',
+    tools: ['KEDA', 'JMeter', 'AWS CDK (Py/TS)', 'Redis Geo-Repl', 'RabbitMQ', 'FastAPI', 'Chaos Scripts'],
+  },
+  {
+    code: '03 // DEVSECOPS & POLICY',
+    title: 'Cloud Posture, Admission & Perimeter Security',
+    description:
+      'Preventative OPA/Rego gates, Kubernetes validating webhooks, CIS v1.5 drift remediation PRs, and YARA/ClamAV upload quarantine.',
+    tools: ['OPA / Rego', 'OPA Gatekeeper', 'Checkmarx KICS', 'YARA', 'ClamAV', 'HMAC-SHA256', 'Cosign'],
+  },
+  {
+    code: '04 // OBSERVABILITY & CODE',
+    title: 'Telemetry & Upstream Go/Python Systems',
+    description:
+      'OpenTelemetry collectors, Prometheus SLO burn-rate monitoring, and direct upstream bug fixes inside CNCF Go controllers.',
+    tools: ['Go', 'Python', 'OpenTelemetry', 'Prometheus', 'Grafana', 'Pyrra SLOs', 'GitHub Actions', 'Linux'],
+  },
 ];
 
-export const TOOLBOX_ROW_2 = [
-  { name: 'Go', fill: false },
-  { name: 'Python', fill: false },
-  { name: 'OpenTelemetry', fill: true },
-  { name: 'Prometheus', fill: false },
-  { name: 'Grafana', fill: false },
-  { name: 'GitHub Actions', fill: true },
-  { name: 'AWS CDK', fill: false },
-  { name: 'Docker', fill: false },
-  { name: 'YARA / ClamAV', fill: true },
-  { name: 'Linux', fill: false },
+export const RUNBOOK_LAB: RunbookSample[] = [
+  {
+    id: 'failover',
+    name: 'chaos-failover.sh',
+    subtitle: 'EKS → GKE sub-second Redis promotion',
+    projectSlug: 'multicloud-gitops',
+    command: 'bash scripts/failover-check.sh --trials 20 --writes 1000',
+    lines: [
+      { prefix: '[opa]', text: 'Evaluating policy/{labels,pdb,networkpolicy,security}.rego ... 21/21 PASS', tone: 'ok' },
+      { prefix: '[flux]', text: 'Reconciliation parity verified: eks-us-east-1 == gke-us-central1 (0 drift)', tone: 'muted' },
+      { prefix: '[probe]', text: 'Injected regional fault on eks.us-east-1 (3/3 probes failed -> quorum)', tone: 'amber' },
+      { prefix: '[redis]', text: 'Promoted gke-redis-0 (SLAVEOF NO ONE) · offset parity 20,000/20,000 keys', tone: 'ok' },
+      { prefix: '[glb]', text: 'Shifted L7 weights: AWS 0% / GCP 100% | mean=510.9ms p99=607.5ms (<1000ms SLO)', tone: 'ok' },
+    ],
+    resultBadge: 'SLO PASS · 99.999976% 30d availability',
+  },
+  {
+    id: 'surge',
+    name: 'quality-gate.py',
+    subtitle: '0 → 100k user ramp KEDA release gate',
+    projectSlug: 'kube-surge-gate',
+    command: 'python scripts/quality-gate.py --ramp 100k --scaler keda-predictive',
+    lines: [
+      { prefix: '[jmeter]', text: 'Ramping 0 -> 100,000 concurrent users (peak 25,000 req/s) across distributed grid', tone: 'muted' },
+      { prefix: '[keda]', text: 'Leading signal triggered at T+5s (checkout-jobs depth > 250) -> scaling 3 -> 54 pods', tone: 'amber' },
+      { prefix: '[bench]', text: 'Reactive CPU baseline: 1,358,720 failed (13.72%) · 738,973 HTTP 504 timeouts', tone: 'err' },
+      { prefix: '[bench]', text: 'Predictive KEDA run:      24,996 failed ( 0.25%) ·  10,622 HTTP 504 (-98.6%)', tone: 'ok' },
+      { prefix: '[gate]', text: 'Error-free convergence: 45s vs 255s | compute headroom +6.4% -> RELEASE APPROVED', tone: 'ok' },
+    ],
+    resultBadge: 'GATE PASSED · −98.2% failed requests',
+  },
+  {
+    id: 'cspm',
+    name: 'cspm-sentinel',
+    subtitle: 'CIS v1.5 drift audit + dry-run Terraform PR',
+    projectSlug: 'cspm-drift-sentinel',
+    command: 'curl -s -X POST localhost:8000/scan?provider=all && POST /remediate/fnd-8a41c2',
+    lines: [
+      { prefix: '[audit]', text: 'Interrogating AWS (boto3) + GCP (storage/iam) control planes against CIS v1.5', tone: 'muted' },
+      { prefix: '[crit]', text: 'CSPM-STORAGE-04 fnd-8a41c2d09e11: public ACL detected on prod-ledger-bucket', tone: 'err' },
+      { prefix: '[score]', text: 'Posture snapshot: AWS 64.29% | GCP 66.67% (8 deterministic findings indexed)', tone: 'amber' },
+      { prefix: '[whook]', text: 'K8s /validate denied pod/debug-root:latest (privileged + mutable tag blocked)', tone: 'ok' },
+      { prefix: '[heal]', text: 'Draft Terraform PR #41 synthesized (dry_run=true) -> awaiting human merge for Flux sync', tone: 'ok' },
+    ],
+    resultBadge: 'SELF-HEAL READY · Dry-run safe PR',
+  },
+  {
+    id: 'quarantine',
+    name: 'perimeter-scan',
+    subtitle: 'YARA + ClamAV edge upload state machine',
+    projectSlug: 'threat-quarantine',
+    command: 'python -m src.local_runner scan tests/eicar_test_file.txt --verify-hmac',
+    lines: [
+      { prefix: '[stage]', text: 'Presigned upload landed in KMS staging bucket -> SQS fan-out (0ms user wait)', tone: 'muted' },
+      { prefix: '[yara]', text: 'libyara matched rule: eicar_test_signature + suspicious_double_extension (0.09ms)', tone: 'err' },
+      { prefix: '[state]', text: 'Transition STAGED -> SCANNING -> QUARANTINED | staging object purged atomically', tone: 'amber' },
+      { prefix: '[siem]', text: 'Emitted structured SNS alert: event=file.quarantined sha256=275a021bbfb6...', tone: 'ok' },
+      { prefix: '[clean]', text: 'Clean files promoted to internal S3 with HMAC-SHA256 tags (2,596 files/sec)', tone: 'ok' },
+    ],
+    resultBadge: 'ISOLATED · 100% EICAR detection',
+  },
 ];
 
 export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
@@ -141,7 +214,7 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: 'fix(experiments): wait for terminating AnalysisRuns before completing Experiment',
     url: 'https://github.com/argoproj/argo-rollouts/pull/5340',
     date: 'Dec 2026',
-    summary: 'Prevents premature Experiment completion while AnalysisRuns are still terminating, avoiding orphaned verification runs during progressive delivery.',
+    summary: 'Prevents premature Experiment completion while AnalysisRuns are still terminating during progressive delivery.',
   },
   {
     repo: 'crossplane/crossplane',
@@ -151,7 +224,7 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: 'fix(core): invert restrict-namespaced-events filter predicate',
     url: 'https://github.com/crossplane/crossplane/pull/8210',
     date: 'Dec 2026',
-    summary: 'Fixes the core event-filtering predicate inversion so namespaced event restrictions behave as designed across managed control planes.',
+    summary: 'Fixes the core event-filtering predicate inversion for namespaced event restrictions across control planes.',
   },
   {
     repo: 'fluxcd/kustomize-controller',
@@ -161,7 +234,7 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: 'fix: serialize post-build OpenAPI schema reads with SecureBuild',
     url: 'https://github.com/fluxcd/kustomize-controller/pull/1831',
     date: 'Dec 2026',
-    summary: 'Eliminates race conditions during concurrent post-build OpenAPI schema reads inside Kustomize reconciliations.',
+    summary: 'Eliminates concurrent OpenAPI schema read races inside Kustomize post-build reconciliations.',
   },
   {
     repo: 'open-telemetry/opentelemetry-collector-contrib',
@@ -171,7 +244,7 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: '[receiver/prometheusremotewrite] Fix duplicate scopes and metrics when target_info appears between series',
     url: 'https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/54989',
     date: 'Dec 2026',
-    summary: 'Fixes metric duplication in the Prometheus Remote Write receiver when target_info metadata interleaves between time series.',
+    summary: 'Resolves metric and scope duplication when target_info metadata interleaves between time series.',
   },
   {
     repo: 'open-policy-agent/gatekeeper',
@@ -181,7 +254,7 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: 'fix: migrate otel aws ec2 detector to v2 to remove aws-sdk-go v1',
     url: 'https://github.com/open-policy-agent/gatekeeper/pull/4989',
     date: 'Dec 2026',
-    summary: 'Migrates the OpenTelemetry AWS EC2 resource detector to AWS SDK v2, removing deprecated aws-sdk-go v1 dependencies.',
+    summary: 'Migrates the OpenTelemetry AWS EC2 detector to AWS SDK v2, eliminating deprecated v1 dependencies.',
   },
   {
     repo: 'akuity/kargo',
@@ -191,7 +264,7 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: 'fix(argocd): support matching Application sources by name',
     url: 'https://github.com/akuity/kargo/pull/8486',
     date: 'Dec 2026',
-    summary: 'Adds multi-source Argo CD Application matching by source name so promotion pipelines target the exact manifest stream.',
+    summary: 'Adds multi-source Argo CD Application matching by source name for targeted stage promotions.',
   },
   {
     repo: 'prometheus-community/pyrra',
@@ -201,7 +274,7 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: 'feat: add --listen-addr flag to api, filesystem, and kubernetes commands',
     url: 'https://github.com/prometheus-community/pyrra/pull/2093',
     date: 'Dec 2026',
-    summary: 'Exposes configurable bind addresses across Pyrra SLO server commands for hardened loopback and multi-interface deployments.',
+    summary: 'Exposes configurable bind addresses across Pyrra SLO server subcommands for hardened deployments.',
   },
   {
     repo: 'Checkmarx/kics',
@@ -211,7 +284,7 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: 'fix(cicd): recognize actions.lock in unpinned actions query',
     url: 'https://github.com/Checkmarx/kics/pull/8260',
     date: 'Dec 2026',
-    summary: 'Teaches the Rego CI/CD supply-chain scanner to respect pinned GitHub Actions lockfiles.',
+    summary: 'Teaches the Rego CI/CD scanner to recognize pinned GitHub Actions lockfiles.',
   },
   {
     repo: 'Checkmarx/kics',
@@ -231,26 +304,27 @@ export const OPEN_SOURCE_PRS: OpenSourcePR[] = [
     title: 'fix(query): avoid false positive for api_gateway_deployment_without_access_log_setting in AWS provider v6',
     url: 'https://github.com/Checkmarx/kics/pull/8256',
     date: 'Dec 2026',
-    summary: 'Updates Terraform AWS provider v6 IaC policy checks to eliminate false positives on API Gateway access logging.',
+    summary: 'Updates Terraform AWS provider v6 Rego checks to eliminate API Gateway access logging false positives.',
   },
 ];
 
 export const PROJECTS: ProjectItem[] = [
   {
-    index: '01',
+    adrCode: 'ADR-001',
     slug: 'multicloud-gitops',
-    title: 'Multi-cloud GitOps resiliency blueprint',
+    domain: 'Resiliency & GitOps',
+    featured: true,
+    title: 'Multi-Cloud GitOps Resiliency Blueprint',
     shortTitle: 'Multi-Cloud GitOps',
     summary:
-      'Active-standby stateful Kubernetes across AWS EKS and GCP GKE reconciled by Flux CD, gated by 21 OPA/Rego policies, with sub-second geo-replicated Redis failover (p99 607.5ms) and zero lost writes.',
+      'Active-standby stateful Kubernetes across AWS EKS and GCP GKE reconciled by Flux CD, gated by 21 OPA/Rego policies, with geo-replicated Redis failover hitting 607.5ms p99 and zero lost writes.',
     heroDescription:
-      'A production-shaped blueprint for running stateful distributed workloads across AWS EKS and GCP GKE without vendor lock-in or slow DNS TTL failover — reconciled from a single Git repository and verified with deterministic chaos trials.',
+      'A production-shaped blueprint for running stateful distributed workloads across AWS EKS and GCP GKE without vendor lock-in or slow DNS TTL failover — reconciled from one Git repository and verified via deterministic chaos trials.',
     repoUrl: 'https://github.com/RohitKarra/k8s-multicloud-gitops-resiliency-blueprint',
     repoName: 'k8s-multicloud-gitops-resiliency-blueprint',
-    device: 'laptop',
-    alternate: false,
-    tags: ['AWS EKS & GCP GKE', 'Terraform', 'Flux CD', 'OPA / Rego', 'Chaos Engineering'],
-    screenTheme: 'multicloud',
+    tags: ['AWS EKS & GCP GKE', 'Terraform', 'Flux CD', 'OPA / Rego', 'Chaos Verification'],
+    blueprintKind: 'multicloud',
+    headlineMetric: { value: '607.5 ms p99', label: 'Cross-cloud failover' },
     highlights: [
       { label: 'Failover p99', value: '607.5 ms' },
       { label: 'Availability (30d)', value: '99.999976%' },
@@ -272,13 +346,13 @@ export const PROJECTS: ProjectItem[] = [
       ariaLabel: 'Interactive multi-cloud EKS to GKE failover drill topology',
       tiers: ['OPA Policy Gate', 'Flux Reconcile', 'Health Probe', 'Redis Promote', 'Global L7 Shift'],
       nodes: [
-        { id: 'users', label: 'Global Users', x: 50, y: 12, group: 'control' },
-        { id: 'glb', label: 'Global L7 LB', x: 50, y: 34, group: 'control' },
-        { id: 'git', label: 'Git + OPA (21 tests)', x: 50, y: 86, group: 'control' },
-        { id: 'eks', label: 'AWS EKS · us-east-1', x: 20, y: 54, group: 'primary' },
-        { id: 'redisp', label: 'Redis Primary', x: 20, y: 76, group: 'primary' },
-        { id: 'gke', label: 'GCP GKE · us-central1', x: 80, y: 54, group: 'secondary' },
-        { id: 'redisr', label: 'Redis Replica (~25ms)', x: 80, y: 76, group: 'secondary' },
+        { id: 'users', label: 'Global Users', x: 50, y: 12 },
+        { id: 'glb', label: 'Global L7 LB', x: 50, y: 34 },
+        { id: 'git', label: 'Git + OPA (21 tests)', x: 50, y: 86 },
+        { id: 'eks', label: 'AWS EKS · us-east-1', x: 20, y: 54 },
+        { id: 'redisp', label: 'Redis Primary', x: 20, y: 76 },
+        { id: 'gke', label: 'GCP GKE · us-central1', x: 80, y: 54 },
+        { id: 'redisr', label: 'Redis Replica (~25ms)', x: 80, y: 76 },
       ],
       edges: [
         ['users', 'glb'],
@@ -385,26 +459,25 @@ export const PROJECTS: ProjectItem[] = [
           ],
         },
       ],
-      note: 'Interactive simulation modeled directly on scripts/chaos-verify.py and policy/*.rego from k8s-multicloud-gitops-resiliency-blueprint.',
+      note: 'Interactive simulation modeled on scripts/chaos-verify.py and policy/*.rego from k8s-multicloud-gitops-resiliency-blueprint.',
     },
     sections: [
       {
-        heading: 'The problem',
+        heading: 'Problem Space',
         body: [
           'Running a stateful service on a single cloud provider creates a single point of failure — and classic multi-cloud failover relying on DNS TTLs (30–300 seconds plus resolver caching) leaves users stranded during regional outages.',
           'Worse, two clusters managed manually drift apart within weeks: the standby cluster is almost never actually ready when an incident strikes.',
         ],
       },
       {
-        heading: 'Architecture & GitOps parity',
+        heading: 'System Design & GitOps Parity',
         body: [
           'Modular Terraform stacks (vpc, eks, gke) provision a mixed Linux/Windows AWS EKS cluster alongside a VPC-native GCP GKE cluster with zero hardcoded credentials or account IDs.',
           'Flux CD reconciles both clusters from one Git repository using per-cloud Kustomize overlays. Every manifest is evaluated against 21 OPA/Rego policy tests enforcing standard labels, PodDisruptionBudgets, bidirectional NetworkPolicies, and non-root read-only containers.',
         ],
-        light: true,
       },
       {
-        heading: 'Reproducible chaos verification',
+        heading: 'Verification & Chaos Testing',
         body: [
           'A geo-replicated Redis layer paired with a health-check-driven failover controller shifts traffic in under a second (607.5ms p99 across 20 deterministic trials of 1,000 writes each, with 0 lost writes).',
           'Everything can be verified locally with Docker Compose, kind multi-cluster topologies, and a full 28-test Python + Terraform + OPA CI pipeline.',
@@ -413,20 +486,20 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    index: '02',
+    adrCode: 'ADR-002',
     slug: 'kube-surge-gate',
-    title: 'Stop the surge before it becomes a 504',
+    domain: 'Autoscaling',
+    title: 'Kube Surge Gate — Predictive KEDA Benchmark',
     shortTitle: 'Kube Surge Gate',
     summary:
-      'Shift-left concurrency & predictive KEDA autoscaling benchmark suite (0 → 100k concurrent users) with JMeter, AWS CDK, and FastAPI — slashing failed requests by 98.2% and HTTP 504 timeouts by 98.6%.',
+      'Shift-left concurrency & predictive KEDA autoscaling suite (0 → 100k concurrent users) with JMeter, AWS CDK (Python/TS), and FastAPI — slashing failed requests by 98.2% and HTTP 504 timeouts by 98.6%.',
     heroDescription:
       'A shift-left concurrency and predictive-HPA benchmark suite that load-tests a Kubernetes microservice under a steep 100,000-user ramp and proves — with a blocking CI release gate — why leading queue-depth signals outperform reactive CPU autoscaling.',
     repoUrl: 'https://github.com/RohitKarra/kube-surge-gate',
     repoName: 'kube-surge-gate',
-    device: 'laptop',
-    alternate: true,
-    tags: ['KEDA', 'Kubernetes HPA', 'JMeter', 'AWS CDK (Py/TS)', 'FastAPI + RabbitMQ'],
-    screenTheme: 'surge',
+    tags: ['KEDA', 'JMeter', 'AWS CDK (Py/TS)', 'FastAPI', 'RabbitMQ'],
+    blueprintKind: 'surge',
+    headlineMetric: { value: '−98.6%', label: 'HTTP 504 timeouts' },
     highlights: [
       { label: 'Failed Requests', value: '−98.2%' },
       { label: 'HTTP 504 Timeouts', value: '−98.6%' },
@@ -449,11 +522,11 @@ export const PROJECTS: ProjectItem[] = [
       ariaLabel: 'Interactive comparison of reactive CPU HPA versus predictive KEDA autoscaling under a 100k user surge',
       tiers: ['JMeter Ramp', 'FastAPI Ingress', 'RabbitMQ Depth', 'KEDA Scaler', 'CI Release Gate'],
       nodes: [
-        { id: 'jmeter', label: '100k User Ramp', x: 14, y: 50, group: 'control' },
-        { id: 'svc', label: 'FastAPI /checkout', x: 40, y: 50, group: 'primary' },
-        { id: 'queue', label: 'RabbitMQ Queue', x: 66, y: 26, group: 'primary' },
-        { id: 'prom', label: 'Prometheus + KEDA', x: 66, y: 74, group: 'secondary' },
-        { id: 'gate', label: 'CI Quality Gate', x: 88, y: 50, group: 'control' },
+        { id: 'jmeter', label: '100k User Ramp', x: 14, y: 50 },
+        { id: 'svc', label: 'FastAPI /checkout', x: 40, y: 50 },
+        { id: 'queue', label: 'RabbitMQ Queue', x: 66, y: 26 },
+        { id: 'prom', label: 'Prometheus + KEDA', x: 66, y: 74 },
+        { id: 'gate', label: 'CI Quality Gate', x: 88, y: 50 },
       ],
       edges: [
         ['jmeter', 'svc'],
@@ -545,21 +618,20 @@ export const PROJECTS: ProjectItem[] = [
     },
     sections: [
       {
-        heading: 'Why reactive CPU scaling breaks under spikes',
+        heading: 'Why Reactive CPU Scaling Fails Spikes',
         body: [
-          'During flash sales or viral spikes, reactive CPU HPA fails in three compounding ways: 60–75s scrape averaging lag, +100% per-sync scale-up caps, and ~45s pod cold-start latency. By the time CPU screams, clients are already timing out and retrying into a saturated database pool.',
+          'During flash traffic spikes, reactive CPU HPA fails in three compounding ways: 60–75s scrape averaging lag, +100% per-sync scale-up caps, and ~45s pod cold-start latency. By the time CPU screams, clients are already timing out and retrying into a saturated database pool.',
         ],
       },
       {
-        heading: 'Leading signals + shift-left quality gates',
+        heading: 'Leading Signals + Shift-Left Release Gates',
         body: [
           'kube-surge-gate pairs a FastAPI checkout service (backed by Redis and RabbitMQ) with a KEDA ScaledObject polling queue depth and request rate every 5 seconds. The full EKS + observability landing zone is codified in parity across both AWS CDK Python and AWS CDK TypeScript.',
           'A distributed Dockerized JMeter harness drives the 0 → 100k ramp in GitHub Actions and GitLab CI, feeding a blocking Python quality gate that rejects any deployment breaching error, p95 latency, or 504 timeout budgets.',
         ],
-        light: true,
       },
       {
-        heading: 'Transparent trade-offs',
+        heading: 'Transparent Cost vs Reliability Trade-Off',
         body: [
           'Steady-state median p95 is virtually identical between both strategies (183ms vs 194ms) — the real win happens during the violent ramp window, cutting error-free convergence from 255s to 45s at a modest +6.4% replica-second headroom cost.',
         ],
@@ -567,9 +639,10 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    index: '03',
+    adrCode: 'ADR-003',
     slug: 'cspm-drift-sentinel',
-    title: 'Real-time cloud drift detection & self-healing',
+    domain: 'Security & CSPM',
+    title: 'CSPM Drift Sentinel — Real-Time Cloud Posture',
     shortTitle: 'CSPM Drift Sentinel',
     summary:
       'Multi-cloud CSPM across AWS & GCP with an async FastAPI CIS v1.5 auditor, Kubernetes Validating Admission Webhook, and dry-run-safe Terraform PR + GitOps remediation.',
@@ -577,10 +650,9 @@ export const PROJECTS: ProjectItem[] = [
       'Closes the cloud drift loop across three surfaces: continuous AWS/GCP CIS posture auditing, pre-admission Kubernetes workload blocking, and automated Terraform PR + Flux/Argo CD reconciliation.',
     repoUrl: 'https://github.com/RohitKarra/cspm-drift-sentinel',
     repoName: 'cspm-drift-sentinel',
-    device: 'laptop',
-    alternate: false,
-    tags: ['FastAPI', 'Kubernetes Webhook', 'CIS v1.5', 'AWS & GCP', 'GitOps Remediation'],
-    screenTheme: 'cspm',
+    tags: ['FastAPI', 'K8s Webhook', 'CIS v1.5', 'AWS & GCP', 'GitOps Heal'],
+    blueprintKind: 'cspm',
+    headlineMetric: { value: 'AWS + GCP', label: 'Dry-run safe auto-PRs' },
     highlights: [
       { label: 'Control Planes', value: 'AWS + GCP' },
       { label: 'CIS Checks', value: '5 Core Rules' },
@@ -602,11 +674,11 @@ export const PROJECTS: ProjectItem[] = [
       ariaLabel: 'Interactive cloud posture drift detection and automated Terraform PR remediation loop',
       tiers: ['Cloud Scan', 'CIS Evaluation', 'K8s Admission', 'Draft Fix PR', 'GitOps Sync'],
       nodes: [
-        { id: 'cloud', label: 'AWS S3/IAM + GCP GCS', x: 18, y: 30, group: 'primary' },
-        { id: 'api', label: 'FastAPI Auditor', x: 50, y: 30, group: 'control' },
-        { id: 'webhook', label: 'K8s Admission Webhook', x: 18, y: 74, group: 'secondary' },
-        { id: 'rem', label: 'Remediation Engine', x: 50, y: 74, group: 'control' },
-        { id: 'gitops', label: 'GitHub PR + Flux/Argo', x: 84, y: 52, group: 'secondary' },
+        { id: 'cloud', label: 'AWS S3/IAM + GCP GCS', x: 18, y: 30 },
+        { id: 'api', label: 'FastAPI Auditor', x: 50, y: 30 },
+        { id: 'webhook', label: 'K8s Admission Webhook', x: 18, y: 74 },
+        { id: 'rem', label: 'Remediation Engine', x: 50, y: 74 },
+        { id: 'gitops', label: 'GitHub PR + Flux/Argo', x: 84, y: 52 },
       ],
       edges: [
         ['cloud', 'api'],
@@ -685,36 +757,35 @@ export const PROJECTS: ProjectItem[] = [
     },
     sections: [
       {
-        heading: 'Closing the drift gap',
+        heading: 'Closing the Cloud Drift Window',
         body: [
           'Cloud drift happens fast: someone opens an S3 bucket during debugging or attaches a wildcard IAM policy, and live infrastructure silently diverges from Terraform in Git. Traditional CSPM dashboards surface alerts hours later when the exposure window has already been exploited.',
         ],
       },
       {
-        heading: 'Detect, prevent, and heal safely',
+        heading: 'Detect, Prevent, and Heal Safely',
         body: [
           'cspm-drift-sentinel runs mock-first with zero credentials for fast local testing, while supporting live AWS (boto3) and GCP (google-cloud-storage) auditing via CSPM_PROVIDER=aws|gcp|all.',
           'Findings carry deterministic SHA-12 identifiers so re-scans never duplicate alerts, re-open regressed drift, and auto-resolve once fixed. Every remediation defaults to dry-run and raises a reviewable Terraform draft PR rather than bypassing GitOps.',
         ],
-        light: true,
       },
     ],
   },
   {
-    index: '04',
+    adrCode: 'ADR-004',
     slug: 'threat-quarantine',
-    title: 'Serverless perimeter threat quarantine',
+    domain: 'Security & CSPM',
+    title: 'Serverless Perimeter Threat Quarantine',
     shortTitle: 'Threat Quarantine',
     summary:
-      'Event-driven YARA heuristics + ClamAV scanning pipeline at the S3 ingress edge with HMAC-SHA256 signed promotion tags, instant threat quarantine, and 2,596 files/sec benchmark throughput.',
+      'Event-driven YARA heuristics + ClamAV scanning pipeline at the S3 ingress edge with HMAC-SHA256 signed promotion tags, instant threat quarantine, and 2,596 files/sec throughput.',
     heroDescription:
       'Decouples untrusted upload acceptance from deep malware inspection at the public cloud perimeter — scanning every file with dual YARA + ClamAV engines before promoting cryptographically signed clean objects or isolating threats with SIEM-ready alerts.',
     repoUrl: 'https://github.com/RohitKarra/serverless-perimeter-threat-quarantine',
     repoName: 'serverless-perimeter-threat-quarantine',
-    device: 'phone',
-    alternate: true,
-    tags: ['AWS Lambda & SQS', 'YARA + ClamAV', 'HMAC-SHA256', 'Terraform', 'DevSecOps'],
-    screenTheme: 'quarantine',
+    tags: ['AWS Lambda & SQS', 'YARA + ClamAV', 'HMAC-SHA256', 'Terraform', 'Cosign'],
+    blueprintKind: 'quarantine',
+    headlineMetric: { value: '2,596 / s', label: 'Single-worker throughput' },
     highlights: [
       { label: 'Throughput', value: '2,596 / sec' },
       { label: 'Mean Scan', value: '0.09 ms' },
@@ -735,11 +806,11 @@ export const PROJECTS: ProjectItem[] = [
       ariaLabel: 'Interactive upload quarantine state machine STAGED to SCANNING to CLEAN or QUARANTINED',
       tiers: ['STAGED', 'SQS Fan-out', 'SCANNING', 'HMAC Sign / Revoke', 'Promoted / Alert'],
       nodes: [
-        { id: 'upload', label: 'Public Upload', x: 12, y: 50, group: 'control' },
-        { id: 'staging', label: 'Staging S3', x: 34, y: 50, group: 'primary' },
-        { id: 'worker', label: 'Lambda YARA+ClamAV', x: 58, y: 50, group: 'control' },
-        { id: 'clean', label: 'Internal S3 (HMAC)', x: 85, y: 24, group: 'secondary' },
-        { id: 'quarantine', label: 'Quarantine + SIEM', x: 85, y: 76, group: 'primary' },
+        { id: 'upload', label: 'Public Upload', x: 12, y: 50 },
+        { id: 'staging', label: 'Staging S3', x: 34, y: 50 },
+        { id: 'worker', label: 'Lambda YARA+ClamAV', x: 58, y: 50 },
+        { id: 'clean', label: 'Internal S3 (HMAC)', x: 85, y: 24 },
+        { id: 'quarantine', label: 'Quarantine + SIEM', x: 85, y: 76 },
       ],
       edges: [
         ['upload', 'staging'],
@@ -829,25 +900,25 @@ export const PROJECTS: ProjectItem[] = [
     },
     sections: [
       {
-        heading: 'Decoupling upload UX from deep security scanning',
+        heading: 'Decoupling Upload UX from Deep Inspection',
         body: [
           'Synchronous malware scans stall user uploads and trigger API timeouts, while nightly batch scans leave zero-day payloads sitting inside internal storage for hours. Blocking entire file extensions breaks legitimate business workflows.',
         ],
       },
       {
-        heading: 'Zero-trust promotion & honest telemetry',
+        heading: 'Zero-Trust Promotion & Honest Engine Telemetry',
         body: [
           'Terraform provisions three KMS-encrypted, public-access-blocked S3 buckets (staging, internal, deny-all quarantine), SQS + DLQ, SNS alerts, and least-privilege Lambda IAM. Clean objects receive constant-time verifiable HMAC-SHA256 tags so downstream services never trust unscanned files.',
           'Every scan verdict explicitly labels which engines actually executed (never disguising a local fallback as a full clamd scan), and CI enforces pytest, Terraform validation, SonarQube SAST, Cosign keyless image signing, and EICAR integration tests.',
         ],
-        light: true,
       },
     ],
   },
   {
-    index: '05',
+    adrCode: 'ADR-005',
     slug: 'open-source',
-    title: 'Upstream cloud-native open source',
+    domain: 'Open Source',
+    title: 'Upstream Cloud-Native Open Source',
     shortTitle: 'CNCF & Open Source',
     summary:
       '10 upstream pull requests across Argo Rollouts, Crossplane, Flux CD, OpenTelemetry Collector, OPA Gatekeeper, Akuity Kargo, Pyrra, and Checkmarx KICS — fixing real concurrency, telemetry, and policy bugs.',
@@ -855,10 +926,9 @@ export const PROJECTS: ProjectItem[] = [
       'Active upstream engineering across the CNCF and cloud-native ecosystem — diving into Go controllers, OpenTelemetry receivers, and Rego IaC security scanners to fix real production edge cases.',
     repoUrl: 'https://github.com/RohitKarra',
     repoName: 'RohitKarra',
-    device: 'laptop',
-    alternate: false,
-    tags: ['Go', 'Argo Rollouts', 'Crossplane', 'Flux CD', 'OpenTelemetry', 'OPA Gatekeeper'],
-    screenTheme: 'opensource',
+    tags: ['Go', 'Argo Rollouts', 'Crossplane', 'Flux CD', 'OpenTelemetry', 'Gatekeeper'],
+    blueprintKind: 'opensource',
+    headlineMetric: { value: '10 PRs', label: 'Across 8 OSS projects' },
     highlights: [
       { label: 'Upstream PRs', value: '10 PRs' },
       { label: 'CNCF / OSS Repos', value: '8 Projects' },
@@ -868,17 +938,16 @@ export const PROJECTS: ProjectItem[] = [
     isOpenSource: true,
     sections: [
       {
-        heading: 'Engineering inside the tools I rely on',
+        heading: 'Engineering Inside the Tools I Operate',
         body: [
           'Operating Kubernetes platforms at scale means running directly into subtle controller races, receiver serialization edge cases, and stale IaC rules. Instead of working around upstream bugs indefinitely, I trace them into the Go and Rego source code and submit focused fixes with tests.',
         ],
       },
       {
-        heading: 'Breadth across the cloud-native stack',
+        heading: 'Breadth Across the Cloud-Native Stack',
         body: [
-          'My contributions span progressive delivery (Argo Rollouts, Akuity Kargo), GitOps reconciliation (Flux kustomize-controller), control planes (Crossplane), observability (OpenTelemetry Collector Contrib, Prometheus Pyrra), and policy/IaC security (OPA Gatekeeper, Checkmarx KICS).',
+          'Contributions span progressive delivery (Argo Rollouts, Akuity Kargo), GitOps reconciliation (Flux kustomize-controller), control planes (Crossplane), observability (OpenTelemetry Collector Contrib, Prometheus Pyrra), and policy/IaC security (OPA Gatekeeper, Checkmarx KICS).',
         ],
-        light: true,
       },
     ],
   },

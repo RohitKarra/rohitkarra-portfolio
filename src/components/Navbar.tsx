@@ -1,199 +1,320 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import { Github, Linkedin, Menu, X } from 'lucide-react';
-import { SITE_CONFIG } from '@/data/portfolio';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Command,
+  Copy,
+  Check,
+  ExternalLink,
+  Github,
+  Linkedin,
+  Menu,
+  Moon,
+  Search,
+  Sun,
+  Terminal,
+  X,
+} from 'lucide-react';
+import { PROJECTS, SITE_CONFIG } from '@/data/portfolio';
 import { useTheme } from './ThemeProvider';
 
-const NAV_LINKS = [
-  { label: 'Projects', href: '/#project-1' },
-  { label: 'Open Source', href: '/projects/open-source' },
-  { label: 'Details', href: '/#details' },
+const NAV_ITEMS = [
+  { label: 'Systems', href: '/#systems' },
+  { label: 'Runbook Lab', href: '/#lab' },
+  { label: 'Open Source', href: '/#open-source' },
+  { label: 'Architecture', href: '/#capabilities' },
   { label: 'Contact', href: '/contact' },
 ];
 
-function ThemeToggleButton({ mobile = false }: { mobile?: boolean }) {
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
-
-  return (
-    <button
-      type="button"
-      className="theme-toggle"
-      data-mobile={mobile ? 'true' : undefined}
-      onClick={toggleTheme}
-      aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
-      title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
-    >
-      <svg aria-hidden="true" width="32" height="32" viewBox="0 0 38 38">
-        <defs>
-          <mask id={mobile ? 'rk-theme-mask-mobile' : 'rk-theme-mask-desktop'}>
-            <circle cx="19" cy="19" r="13" fill="#ffffff" />
-            <circle
-              cx="25"
-              cy="14"
-              r="9"
-              fill="#000000"
-              style={{
-                transform: isDark ? 'none' : 'translate3d(14px, -14px, 0)',
-                transition: 'transform 0.55s cubic-bezier(0.4, 0, 0.2, 1)',
-              }}
-            />
-          </mask>
-        </defs>
-        <path
-          d="M19 3v7M19 35v-7M32.856 11l-6.062 3.5M5.144 27l6.062-3.5M5.144 11l6.062 3.5M32.856 27l-6.062-3.5"
-          stroke="currentColor"
-          fill="none"
-          strokeLinecap="round"
-          strokeWidth="3"
-          strokeDasharray="7 7"
-          style={{
-            strokeDashoffset: isDark ? 7 : 0,
-            opacity: isDark ? 0 : 1,
-            transition: 'stroke-dashoffset 0.5s ease, opacity 0.5s ease',
-          }}
-        />
-        <circle
-          cx="19"
-          cy="19"
-          r="11"
-          fill="currentColor"
-          mask={`url(#${mobile ? 'rk-theme-mask-mobile' : 'rk-theme-mask-desktop'})`}
-          style={{
-            transform: isDark ? 'scale(1)' : 'scale(0.6)',
-            transformOrigin: 'center',
-            transition: 'transform 0.55s cubic-bezier(0.4, 0, 0.2, 1)',
-          }}
-        />
-      </svg>
-    </button>
-  );
-}
-
 export function Navbar() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE_CONFIG.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${SITE_CONFIG.email}`;
+    }
+  };
+
+  const commands = useMemo(() => {
+    const projectCmds = PROJECTS.map((p) => ({
+      id: `proj-${p.slug}`,
+      label: `${p.adrCode} · ${p.title}`,
+      hint: p.domain,
+      action: () => {
+        setCmdOpen(false);
+        router.push(`/projects/${p.slug}`);
+      },
+    }));
+
+    const baseCmds = [
+      {
+        id: 'home',
+        label: 'Go to Overview',
+        hint: 'Home',
+        action: () => {
+          setCmdOpen(false);
+          router.push('/');
+        },
+      },
+      {
+        id: 'lab',
+        label: 'Jump to Interactive SRE Runbook Lab',
+        hint: 'Section',
+        action: () => {
+          setCmdOpen(false);
+          router.push('/#lab');
+        },
+      },
+      {
+        id: 'contact',
+        label: 'Open Contact & Availability',
+        hint: 'Page',
+        action: () => {
+          setCmdOpen(false);
+          router.push('/contact');
+        },
+      },
+      {
+        id: 'copy-email',
+        label: copied ? `Copied ${SITE_CONFIG.email}` : `Copy Email (${SITE_CONFIG.email})`,
+        hint: 'Action',
+        action: () => {
+          copyEmail();
+        },
+      },
+      {
+        id: 'toggle-theme',
+        label: `Switch to ${theme === 'dark' ? 'Paper Light' : 'Obsidian Dark'} Theme`,
+        hint: 'Theme',
+        action: () => {
+          toggleTheme();
+          setCmdOpen(false);
+        },
+      },
+      {
+        id: 'github',
+        label: 'Open GitHub Profile (github.com/RohitKarra)',
+        hint: 'External',
+        external: true,
+        action: () => {
+          setCmdOpen(false);
+          window.open(SITE_CONFIG.github, '_blank', 'noopener,noreferrer');
+        },
+      },
+      {
+        id: 'linkedin',
+        label: 'Open LinkedIn Profile',
+        hint: 'External',
+        external: true,
+        action: () => {
+          setCmdOpen(false);
+          window.open(SITE_CONFIG.linkedin, '_blank', 'noopener,noreferrer');
+        },
+      },
+    ];
+
+    const all = [...projectCmds, ...baseCmds];
+    if (!query.trim()) return all;
+    const q = query.toLowerCase();
+    return all.filter(
+      (c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)
+    );
+  }, [query, router, theme, toggleTheme, copied]);
 
   return (
     <>
-      <header className="navbar">
-        <Link
-          href="/#intro"
-          className="navbar-logo"
-          aria-label="Rohith Karra — Home"
-          onClick={() => setMenuOpen(false)}
-        >
-          <svg
-            aria-hidden="true"
-            className="monogram"
-            width="46"
-            height="30"
-            viewBox="0 0 64 38"
-          >
-            <defs>
-              <clipPath id="rk-monogram-clip">
-                <path d="M2 3h16.5c7.2 0 11.8 4 11.8 10.4 0 5.2-3 8.8-7.9 10L31.2 35h-8.6l-7.8-11H9.8V35H2V3Zm7.8 6.4v8.2h7.6c3 0 4.8-1.5 4.8-4.1s-1.8-4.1-4.8-4.1H9.8ZM36 3h7.8v14.8L55 3h9L51.8 18.6 64 35h-9.4L45.8 22.8 43.8 25V35H36V3Z" />
-              </clipPath>
-            </defs>
-            <rect clipPath="url(#rk-monogram-clip)" width="100%" height="100%" />
-            <g clipPath="url(#rk-monogram-clip)">
-              <rect className="monogram-highlight" width="100%" height="100%" />
-            </g>
-          </svg>
-        </Link>
-
-        <nav className="navbar-nav" aria-label="Primary">
-          <div className="navbar-list">
-            {NAV_LINKS.map((item) => {
-              const active =
-                item.href === pathname ||
-                (item.href.startsWith('/projects') && pathname === item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="navbar-link"
-                  aria-current={active ? 'page' : undefined}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+      <header className="topbar-wrap">
+        <div className="topbar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <Link href="/" className="brand-link" onClick={() => setMobileOpen(false)}>
+              <span className="brand-badge font-mono">RK</span>
+              <span>{SITE_CONFIG.name}</span>
+            </Link>
+            <span className="status-pill font-mono">
+              <span className="status-dot" />
+              SLO 99.99% · AVAILABLE
+            </span>
           </div>
 
-          <div className="navbar-icons">
-            <a
-              href={SITE_CONFIG.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="navbar-icon-link"
-              aria-label="LinkedIn"
+          <nav className="topbar-nav" aria-label="Primary navigation">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="topbar-link"
+                data-active={pathname === item.href ? 'true' : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="cmd-trigger"
+              onClick={() => {
+                setQuery('');
+                setCmdOpen(true);
+              }}
+              aria-label="Open command palette"
             >
-              <Linkedin size={20} strokeWidth={1.8} />
-            </a>
+              <Command size={14} />
+              <span className="cmd-label">Commands</span>
+              <span className="kbd font-mono">⌘K</span>
+            </button>
+
             <a
               href={SITE_CONFIG.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="navbar-icon-link"
+              className="icon-btn"
               aria-label="GitHub"
             >
-              <Github size={20} strokeWidth={1.8} />
+              <Github size={17} />
             </a>
+
+            <a
+              href={SITE_CONFIG.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="icon-btn"
+              aria-label="LinkedIn"
+            >
+              <Linkedin size={17} />
+            </a>
+
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            >
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+
+            <button
+              type="button"
+              className="icon-btn mobile-menu-btn"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
-        </nav>
-      </header>
-
-      <ThemeToggleButton />
-
-      <button
-        type="button"
-        className="mobile-menu-toggle"
-        aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((v) => !v)}
-      >
-        {menuOpen ? <X size={26} /> : <Menu size={26} />}
-      </button>
-
-      <div className="mobile-nav-drawer" data-visible={menuOpen ? 'true' : 'false'}>
-        {NAV_LINKS.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="mobile-nav-link"
-            onClick={() => setMenuOpen(false)}
-          >
-            {item.label}
-          </Link>
-        ))}
-
-        <div className="mobile-nav-icons">
-          <a
-            href={SITE_CONFIG.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="navbar-icon-link"
-            aria-label="LinkedIn"
-          >
-            <Linkedin size={22} />
-          </a>
-          <a
-            href={SITE_CONFIG.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="navbar-icon-link"
-            aria-label="GitHub"
-          >
-            <Github size={22} />
-          </a>
         </div>
 
-        <ThemeToggleButton mobile />
-      </div>
+        {mobileOpen && (
+          <nav className="mobile-drawer" aria-label="Mobile navigation">
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="topbar-link"
+                onClick={() => setMobileOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </header>
+
+      {cmdOpen && (
+        <div
+          className="cmd-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command palette"
+          onClick={() => setCmdOpen(false)}
+        >
+          <div className="cmd-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="cmd-input-row">
+              <Search size={17} color="var(--text-muted)" />
+              <input
+                type="text"
+                className="cmd-input"
+                placeholder="Jump to architecture ADR, runbook, GitHub, or copy email..."
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <button
+                type="button"
+                className="kbd font-mono"
+                onClick={() => setCmdOpen(false)}
+              >
+                ESC
+              </button>
+            </div>
+            <div className="cmd-list">
+              {commands.length === 0 ? (
+                <div style={{ padding: '24px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+                  No matching commands for “{query}”
+                </div>
+              ) : (
+                commands.map((cmd) => (
+                  <button
+                    key={cmd.id}
+                    type="button"
+                    className="cmd-item"
+                    onClick={cmd.action}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                      {cmd.id === 'copy-email' ? (
+                        copied ? <Check size={15} color="var(--emerald)" /> : <Copy size={15} />
+                      ) : (
+                        <Terminal size={14} color="var(--amber)" />
+                      )}
+                      <span>{cmd.label}</span>
+                    </span>
+                    <span
+                      className="font-mono"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        fontSize: '0.72rem',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      {cmd.hint}
+                      {'external' in cmd && cmd.external && <ExternalLink size={12} />}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
