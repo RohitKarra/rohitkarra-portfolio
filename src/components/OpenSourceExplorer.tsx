@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ExternalLink, GitPullRequest } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { OPEN_SOURCE_PRS, type OpenSourcePR } from '@/data/portfolio';
 
 const CATEGORIES: ('All' | OpenSourcePR['category'])[] = [
@@ -23,16 +23,16 @@ export function OpenSourceExplorer() {
   return (
     <div>
       <div
-        className="pill-row"
+        className="tab-strip"
         role="group"
         aria-label="Filter pull requests by domain"
-        style={{ marginBottom: 20 }}
+        style={{ marginBottom: 16 }}
       >
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
             type="button"
-            className="filter-pill"
+            className="tab-btn font-mono"
             aria-pressed={selected === cat}
             onClick={() => setSelected(cat)}
           >
@@ -42,53 +42,23 @@ export function OpenSourceExplorer() {
         ))}
       </div>
 
-      <div className="oss-list">
+      <div className="row-list">
         {filtered.map((pr) => (
           <a
             key={`${pr.repo}-${pr.number}`}
             href={pr.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="oss-card"
+            className="oss-row"
           >
-            <div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 8,
-                  marginBottom: 10,
-                }}
-              >
-                <span
-                  className="font-mono"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 7,
-                    fontSize: '0.8rem',
-                    color: 'var(--emerald)',
-                    fontWeight: 600,
-                  }}
-                >
-                  <GitPullRequest size={15} />
-                  {pr.repo} #{pr.number}
-                </span>
-                <ExternalLink size={14} color="var(--text-muted)" />
-              </div>
+            <div className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              <span>{pr.repo}</span>
+              <span style={{ color: 'var(--text-muted)', marginLeft: 6 }}>#{pr.number}</span>
+            </div>
 
-              <div
-                style={{
-                  fontSize: '0.98rem',
-                  fontWeight: 600,
-                  color: 'var(--text-primary)',
-                  marginBottom: 8,
-                }}
-              >
-                {pr.title}
-              </div>
-              <p style={{ fontSize: '0.88rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+            <div>
+              <div className="oss-title">{pr.title}</div>
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: 4 }}>
                 {pr.summary}
               </p>
             </div>
@@ -96,17 +66,18 @@ export function OpenSourceExplorer() {
             <div
               className="font-mono"
               style={{
-                marginTop: 14,
-                paddingTop: 10,
-                borderTop: '1px solid var(--border)',
-                display: 'flex',
-                justifyContent: 'space-between',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
                 fontSize: '0.73rem',
                 color: 'var(--text-muted)',
+                whiteSpace: 'nowrap',
               }}
             >
               <span>{pr.category}</span>
+              <span>·</span>
               <span>{pr.date}</span>
+              <ArrowUpRight size={13} />
             </div>
           </a>
         ))}

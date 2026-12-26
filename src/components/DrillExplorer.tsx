@@ -12,6 +12,7 @@ import {
   Pause,
 } from 'lucide-react';
 import type { DrillConfig } from '@/data/portfolio';
+import { useTheme } from './ThemeProvider';
 
 interface DrillExplorerProps {
   drill: DrillConfig;
@@ -22,6 +23,9 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
   const [stepIdx, setStepIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
 
   const scenario = drill.scenarios[scenarioIdx];
   const step = scenario.steps[stepIdx];
@@ -36,7 +40,7 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
         }
         return prev + 1;
       });
-    }, 2700);
+    }, 2600);
     return () => window.clearInterval(timer);
   }, [playing, scenario.steps.length]);
 
@@ -46,12 +50,15 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
     let phase = 0;
 
     const render = () => {
-      raf = requestAnimationFrame(render);
-      phase += 0.018;
+      if (!prefersReduced) {
+        raf = requestAnimationFrame(render);
+        phase += 0.015;
+      }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
@@ -63,84 +70,97 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
         canvas.height = Math.round(rect.height * dpr);
       }
 
+      const isDark = themeRef.current === 'dark';
+
       ctx.save();
       ctx.scale(dpr, dpr);
       const w = rect.width;
       const h = rect.height;
       ctx.clearRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx < w; gx += 40) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, h);
-        ctx.stroke();
-      }
-      for (let gy = 0; gy < h; gy += 40) {
-        ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(w, gy);
-        ctx.stroke();
-      }
-
       const nodeMap = new Map(
         drill.nodes.map((n) => [n.id, { ...n, px: (n.x / 100) * w, py: (n.y / 100) * h }])
       );
 
+      // Edges
       drill.edges.forEach(([aId, bId]) => {
         const a = nodeMap.get(aId);
         const b = nodeMap.get(bId);
         if (!a || !b) return;
 
         const isFlow = step.flowPath?.some(([fa, fb]) => fa === aId && fb === bId);
-        ctx.strokeStyle = isFlow ? 'rgba(245, 158, 11, 0.85)' : 'rgba(148, 163, 184, 0.22)';
-        ctx.lineWidth = isFlow ? 2.4 : 1.4;
+        ctx.strokeStyle = isFlow
+          ? isDark
+            ? 'rgba(16, 185, 129, 0.8)'
+            : 'rgba(5, 150, 105, 0.8)'
+          : isDark
+          ? 'rgba(63, 63, 70, 0.65)'
+          : 'rgba(212, 212, 216, 0.9)';
+        ctx.lineWidth = isFlow ? 1.8 : 1.1;
         ctx.beginPath();
         ctx.moveTo(a.px, a.py);
         ctx.lineTo(b.px, b.py);
         ctx.stroke();
 
-        if (isFlow) {
+        if (isFlow && !prefersReduced) {
           const t = phase % 1;
           const dx = a.px + (b.px - a.px) * t;
           const dy = a.py + (b.py - a.py) * t;
-          ctx.fillStyle = '#10b981';
+          ctx.fillStyle = isDark ? '#10b981' : '#059669';
           ctx.beginPath();
-          ctx.arc(dx, dy, 4.5, 0, Math.PI * 2);
+          ctx.arc(dx, dy, 3.5, 0, Math.PI * 2);
           ctx.fill();
         }
       });
 
+      // Nodes
       drill.nodes.forEach((n) => {
         const pt = nodeMap.get(n.id)!;
         const isFailed = step.failedNodes?.includes(n.id);
         const isActive = step.activeNodes.includes(n.id);
 
-        const boxW = Math.min(172, Math.max(116, n.label.length * 7.8));
-        const boxH = 38;
+        const boxW = Math.min(168, Math.max(114, n.label.length * 7.6));
+        const boxH = 34;
         const x = pt.px - boxW / 2;
         const y = pt.py - boxH / 2;
 
         ctx.beginPath();
-        ctx.roundRect(x, y, boxW, boxH, 9);
+        ctx.roundRect(x, y, boxW, boxH, 6);
         ctx.fillStyle = isFailed
-          ? 'rgba(244, 63, 94, 0.22)'
+          ? isDark
+            ? 'rgba(239, 68, 68, 0.14)'
+            : 'rgba(220, 38, 38, 0.08)'
           : isActive
-          ? 'rgba(245, 158, 11, 0.14)'
-          : 'rgba(17, 22, 31, 0.88)';
+          ? isDark
+            ? '#18181b'
+            : '#ffffff'
+          : isDark
+          ? '#111113'
+          : '#f4f4f5';
         ctx.fill();
 
         ctx.strokeStyle = isFailed
-          ? '#f43f5e'
+          ? '#ef4444'
           : isActive
-          ? '#f59e0b'
-          : 'rgba(148, 163, 184, 0.32)';
-        ctx.lineWidth = isActive || isFailed ? 2 : 1;
+          ? isDark
+            ? '#10b981'
+            : '#059669'
+          : isDark
+          ? '#27272a'
+          : '#d4d4d8';
+        ctx.lineWidth = isActive || isFailed ? 1.5 : 1;
         ctx.stroke();
 
-        ctx.fillStyle = isFailed ? '#fda4af' : isActive ? '#f8fafc' : '#94a3b8';
-        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = isFailed
+          ? isDark
+            ? '#fca5a5'
+            : '#b91c1c'
+          : isActive
+          ? isDark
+            ? '#f4f4f5'
+            : '#09090b'
+          : '#71717a';
+        ctx.font = '500 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(n.label, pt.px, pt.py);
@@ -151,7 +171,7 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
 
     render();
     return () => cancelAnimationFrame(raf);
-  }, [drill, step]);
+  }, [drill, step, theme]);
 
   const handleScenarioChange = (idx: number) => {
     setScenarioIdx(idx);
@@ -167,23 +187,23 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
   };
 
   return (
-    <div className="drill-wrap">
+    <div className="surface-panel" style={{ padding: 20 }}>
       <div
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
-          gap: 14,
-          marginBottom: 18,
+          gap: 12,
+          marginBottom: 16,
         }}
       >
-        <div className="pill-row" role="group" aria-label="Select drill scenario">
+        <div className="tab-strip" role="group" aria-label="Select simulation scenario">
           {drill.scenarios.map((sc, i) => (
             <button
               key={sc.id}
               type="button"
-              className="filter-pill"
+              className="tab-btn font-mono"
               aria-pressed={scenarioIdx === i}
               onClick={() => handleScenarioChange(i)}
             >
@@ -192,21 +212,21 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
           ))}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <button
             type="button"
-            className="btn-primary"
-            style={{ height: 34, padding: '0 14px', fontSize: '0.8rem', borderRadius: 8 }}
+            className="btn-solid"
+            style={{ height: 30, padding: '0 12px', fontSize: '0.76rem' }}
             onClick={handlePlayToggle}
           >
-            {playing ? <Pause size={13} /> : <Play size={13} />}
-            <span>{playing ? 'Pause' : 'Play drill'}</span>
+            {playing ? <Pause size={12} /> : <Play size={12} />}
+            <span>{playing ? 'Pause' : 'Play'}</span>
           </button>
 
           <button
             type="button"
-            className="icon-btn"
-            style={{ width: 34, height: 34, opacity: stepIdx === 0 ? 0.35 : 1 }}
+            className="nav-icon-btn"
+            style={{ borderColor: 'var(--border)', opacity: stepIdx === 0 ? 0.35 : 1 }}
             aria-label="Previous step"
             disabled={stepIdx === 0}
             onClick={() => {
@@ -214,15 +234,14 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
               setStepIdx((s) => Math.max(0, s - 1));
             }}
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={14} />
           </button>
 
           <button
             type="button"
-            className="icon-btn"
+            className="nav-icon-btn"
             style={{
-              width: 34,
-              height: 34,
+              borderColor: 'var(--border)',
               opacity: stepIdx >= scenario.steps.length - 1 ? 0.35 : 1,
             }}
             aria-label="Next step"
@@ -232,7 +251,7 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
               setStepIdx((s) => Math.min(scenario.steps.length - 1, s + 1));
             }}
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={14} />
           </button>
         </div>
       </div>
@@ -246,19 +265,26 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
           <div
             className="font-mono"
             style={{
-              fontSize: '0.73rem',
-              letterSpacing: '0.1em',
+              fontSize: '0.71rem',
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--amber)',
-              marginBottom: 8,
+              color: 'var(--text-muted)',
+              marginBottom: 6,
             }}
           >
             Step {stepIdx + 1}/{scenario.steps.length} · {step.label}
           </div>
-          <h3 style={{ fontSize: '1.08rem', color: 'var(--text-primary)', marginBottom: 8 }}>
+          <h3
+            style={{
+              fontSize: '0.98rem',
+              fontWeight: 600,
+              color: 'var(--text-primary)',
+              marginBottom: 6,
+            }}
+          >
             {step.title}
           </h3>
-          <p style={{ fontSize: '0.92rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+          <p style={{ fontSize: '0.86rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
             {step.description}
           </p>
         </div>
@@ -267,16 +293,16 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
           <div
             className="font-mono"
             style={{
-              fontSize: '0.73rem',
-              letterSpacing: '0.1em',
+              fontSize: '0.71rem',
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--emerald)',
+              color: 'var(--text-muted)',
               marginBottom: 8,
             }}
           >
-            Automated Verification Checks
+            Checks
           </div>
-          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 9 }}>
+          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {step.checks.map((c, idx) => (
               <li
                 key={idx}
@@ -285,21 +311,21 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
                   display: 'flex',
                   alignItems: 'flex-start',
                   gap: 8,
-                  fontSize: '0.82rem',
+                  fontSize: '0.78rem',
                   color: 'var(--text-secondary)',
                 }}
               >
                 {c.status === 'pass' && (
-                  <CheckCircle2 size={15} color="#10b981" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <CheckCircle2 size={14} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
                 )}
                 {c.status === 'warn' && (
-                  <AlertTriangle size={15} color="#f59e0b" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <AlertTriangle size={14} color="var(--warn)" style={{ flexShrink: 0, marginTop: 2 }} />
                 )}
                 {c.status === 'fail' && (
-                  <XCircle size={15} color="#f43f5e" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <XCircle size={14} color="var(--danger)" style={{ flexShrink: 0, marginTop: 2 }} />
                 )}
                 {c.status === 'info' && (
-                  <Info size={15} color="#38bdf8" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <Info size={14} color="var(--text-muted)" style={{ flexShrink: 0, marginTop: 2 }} />
                 )}
                 <span>{c.text}</span>
               </li>
@@ -313,21 +339,21 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
           const status = step.tierStatuses[idx] || 'standby';
           return (
             <li key={tier} className="drill-tier" data-status={status}>
-              <strong style={{ color: 'var(--text-primary)' }}>
+              <strong style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
                 {idx + 1}. {tier}
               </strong>
               <span
                 className="font-mono"
                 style={{
                   textTransform: 'uppercase',
-                  fontSize: '0.7rem',
+                  fontSize: '0.68rem',
                   color:
                     status === 'healthy'
-                      ? 'var(--emerald)'
-                      : status === 'running' || status === 'degraded'
-                      ? 'var(--amber)'
+                      ? 'var(--accent)'
                       : status === 'blocked'
-                      ? 'var(--rose)'
+                      ? 'var(--danger)'
+                      : status === 'degraded'
+                      ? 'var(--warn)'
                       : 'var(--text-muted)',
                 }}
               >
@@ -342,12 +368,12 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
         <p
           className="font-mono"
           style={{
-            padding: '12px 16px',
-            borderRadius: 10,
-            border: '1px solid var(--emerald-border)',
-            background: 'var(--emerald-soft)',
+            padding: '10px 14px',
+            borderRadius: 7,
+            border: '1px solid var(--accent-border)',
+            background: 'var(--accent-soft)',
             color: 'var(--text-primary)',
-            fontSize: '0.84rem',
+            fontSize: '0.8rem',
             marginBottom: 10,
           }}
         >
@@ -355,7 +381,7 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
         </p>
       )}
 
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{drill.note}</p>
+      <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{drill.note}</p>
     </div>
   );
 }

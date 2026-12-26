@@ -5,20 +5,20 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
-        <div>
-          <strong style={{ color: 'var(--text-primary)' }}>{SITE_CONFIG.fullName}</strong>
-          <span> · DevOps, SRE &amp; Cloud Platform Engineering</span>
-        </div>
+        <span className="font-mono">
+          © {new Date().getFullYear()} {SITE_CONFIG.fullName}
+        </span>
 
         <div className="font-mono" style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <a href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer">
+          <a href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer" className="nav-link">
             GitHub
           </a>
-          <a href={SITE_CONFIG.linkedin} target="_blank" rel="noopener noreferrer">
+          <a href={SITE_CONFIG.linkedin} target="_blank" rel="noopener noreferrer" className="nav-link">
             LinkedIn
           </a>
-          <Link href="/contact">Contact</Link>
-          <span style={{ color: 'var(--text-muted)' }}>⌘K</span>
+          <Link href="/contact" className="nav-link">
+            Contact
+          </Link>
         </div>
       </div>
     </footer>

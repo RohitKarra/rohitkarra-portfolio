@@ -4,9 +4,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Command,
-  Copy,
   Check,
+  Copy,
   ExternalLink,
   Github,
   Linkedin,
@@ -14,7 +13,6 @@ import {
   Moon,
   Search,
   Sun,
-  Terminal,
   X,
 } from 'lucide-react';
 import { PROJECTS, SITE_CONFIG } from '@/data/portfolio';
@@ -22,9 +20,9 @@ import { useTheme } from './ThemeProvider';
 
 const NAV_ITEMS = [
   { label: 'Systems', href: '/#systems' },
-  { label: 'Runbook Lab', href: '/#lab' },
   { label: 'Open Source', href: '/#open-source' },
-  { label: 'Architecture', href: '/#capabilities' },
+  { label: 'Verification', href: '/#verification' },
+  { label: 'Capabilities', href: '/#capabilities' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -64,7 +62,7 @@ export function Navbar() {
   const commands = useMemo(() => {
     const projectCmds = PROJECTS.map((p) => ({
       id: `proj-${p.slug}`,
-      label: `${p.adrCode} · ${p.title}`,
+      label: `${p.adrCode} — ${p.title}`,
       hint: p.domain,
       action: () => {
         setCmdOpen(false);
@@ -75,7 +73,7 @@ export function Navbar() {
     const baseCmds = [
       {
         id: 'home',
-        label: 'Go to Overview',
+        label: 'Overview',
         hint: 'Home',
         action: () => {
           setCmdOpen(false);
@@ -83,17 +81,8 @@ export function Navbar() {
         },
       },
       {
-        id: 'lab',
-        label: 'Jump to Interactive SRE Runbook Lab',
-        hint: 'Section',
-        action: () => {
-          setCmdOpen(false);
-          router.push('/#lab');
-        },
-      },
-      {
         id: 'contact',
-        label: 'Open Contact & Availability',
+        label: 'Contact & Availability',
         hint: 'Page',
         action: () => {
           setCmdOpen(false);
@@ -102,7 +91,7 @@ export function Navbar() {
       },
       {
         id: 'copy-email',
-        label: copied ? `Copied ${SITE_CONFIG.email}` : `Copy Email (${SITE_CONFIG.email})`,
+        label: copied ? `Copied ${SITE_CONFIG.email}` : `Copy email (${SITE_CONFIG.email})`,
         hint: 'Action',
         action: () => {
           copyEmail();
@@ -110,7 +99,7 @@ export function Navbar() {
       },
       {
         id: 'toggle-theme',
-        label: `Switch to ${theme === 'dark' ? 'Paper Light' : 'Obsidian Dark'} Theme`,
+        label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`,
         hint: 'Theme',
         action: () => {
           toggleTheme();
@@ -119,7 +108,7 @@ export function Navbar() {
       },
       {
         id: 'github',
-        label: 'Open GitHub Profile (github.com/RohitKarra)',
+        label: 'GitHub — RohitKarra',
         hint: 'External',
         external: true,
         action: () => {
@@ -129,7 +118,7 @@ export function Navbar() {
       },
       {
         id: 'linkedin',
-        label: 'Open LinkedIn Profile',
+        label: 'LinkedIn — Rohith Reddy Karra',
         hint: 'External',
         external: true,
         action: () => {
@@ -149,25 +138,24 @@ export function Navbar() {
 
   return (
     <>
-      <header className="topbar-wrap">
-        <div className="topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Link href="/" className="brand-link" onClick={() => setMobileOpen(false)}>
-              <span className="brand-badge font-mono">RK</span>
+      <header className="nav-header">
+        <div className="container nav-inner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Link href="/" className="nav-brand" onClick={() => setMobileOpen(false)}>
               <span>{SITE_CONFIG.name}</span>
             </Link>
-            <span className="status-pill font-mono">
-              <span className="status-dot" />
-              SLO 99.99% · AVAILABLE
+            <span className="nav-status font-mono">
+              <span className="status-dot" aria-hidden="true" />
+              Available · Senior / Staff SRE
             </span>
           </div>
 
-          <nav className="topbar-nav" aria-label="Primary navigation">
+          <nav className="nav-links" aria-label="Primary navigation">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="topbar-link"
+                className="nav-link"
                 data-active={pathname === item.href ? 'true' : undefined}
               >
                 {item.label}
@@ -175,69 +163,67 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="topbar-actions">
+          <div className="nav-actions">
             <button
               type="button"
-              className="cmd-trigger"
+              className="nav-kbd-btn font-mono"
               onClick={() => {
                 setQuery('');
                 setCmdOpen(true);
               }}
-              aria-label="Open command palette"
+              aria-label="Open command menu"
             >
-              <Command size={14} />
-              <span className="cmd-label">Commands</span>
-              <span className="kbd font-mono">⌘K</span>
+              <span>⌘K</span>
             </button>
 
             <a
               href={SITE_CONFIG.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="icon-btn"
+              className="nav-icon-btn"
               aria-label="GitHub"
             >
-              <Github size={17} />
+              <Github size={15} />
             </a>
 
             <a
               href={SITE_CONFIG.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="icon-btn"
+              className="nav-icon-btn"
               aria-label="LinkedIn"
             >
-              <Linkedin size={17} />
+              <Linkedin size={15} />
             </a>
 
             <button
               type="button"
-              className="icon-btn"
+              className="nav-icon-btn"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             </button>
 
             <button
               type="button"
-              className="icon-btn mobile-menu-btn"
+              className="nav-icon-btn mobile-toggle"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+              {mobileOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
           </div>
         </div>
 
         {mobileOpen && (
-          <nav className="mobile-drawer" aria-label="Mobile navigation">
+          <nav className="mobile-menu" aria-label="Mobile navigation">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="topbar-link"
+                className="nav-link"
                 onClick={() => setMobileOpen(false)}
               >
                 {item.label}
@@ -252,23 +238,24 @@ export function Navbar() {
           className="cmd-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label="Command palette"
+          aria-label="Command menu"
           onClick={() => setCmdOpen(false)}
         >
           <div className="cmd-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="cmd-input-row">
-              <Search size={17} color="var(--text-muted)" />
+              <Search size={15} color="var(--text-muted)" />
               <input
                 type="text"
                 className="cmd-input"
-                placeholder="Jump to architecture ADR, runbook, GitHub, or copy email..."
+                placeholder="Jump to system, open source, contact, or copy email..."
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
               <button
                 type="button"
-                className="kbd font-mono"
+                className="font-mono"
+                style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}
                 onClick={() => setCmdOpen(false)}
               >
                 ESC
@@ -276,8 +263,15 @@ export function Navbar() {
             </div>
             <div className="cmd-list">
               {commands.length === 0 ? (
-                <div style={{ padding: '24px 12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-                  No matching commands for “{query}”
+                <div
+                  style={{
+                    padding: '20px 10px',
+                    textAlign: 'center',
+                    color: 'var(--text-muted)',
+                    fontSize: '0.84rem',
+                  }}
+                >
+                  No matches for “{query}”
                 </div>
               ) : (
                 commands.map((cmd) => (
@@ -287,12 +281,9 @@ export function Navbar() {
                     className="cmd-item"
                     onClick={cmd.action}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                      {cmd.id === 'copy-email' ? (
-                        copied ? <Check size={15} color="var(--emerald)" /> : <Copy size={15} />
-                      ) : (
-                        <Terminal size={14} color="var(--amber)" />
-                      )}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      {cmd.id === 'copy-email' &&
+                        (copied ? <Check size={14} color="var(--accent)" /> : <Copy size={14} />)}
                       <span>{cmd.label}</span>
                     </span>
                     <span
@@ -300,13 +291,13 @@ export function Navbar() {
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 6,
-                        fontSize: '0.72rem',
+                        gap: 5,
+                        fontSize: '0.7rem',
                         color: 'var(--text-muted)',
                       }}
                     >
                       {cmd.hint}
-                      {'external' in cmd && cmd.external && <ExternalLink size={12} />}
+                      {'external' in cmd && cmd.external && <ExternalLink size={11} />}
                     </span>
                   </button>
                 ))

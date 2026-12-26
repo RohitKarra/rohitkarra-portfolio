@@ -1,28 +1,20 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { SITE_CONFIG } from '@/data/portfolio';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { Navbar } from '@/components/Navbar';
 
-const spaceGrotesk = Space_Grotesk({
+const geistSans = Geist({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-space',
+  variable: '--font-sans',
   display: 'swap',
 });
 
-const instrumentSerif = Instrument_Serif({
+const geistMono = Geist_Mono({
   subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal', 'italic'],
-  variable: '--font-serif',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   variable: '--font-mono',
   display: 'swap',
 });
@@ -47,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-theme="dark"
-      className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -59,11 +51,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body data-theme="dark">
         <ThemeProvider>
-          <div className="ambient-glow" aria-hidden="true" />
-          <div className="page-shell">
-            <Navbar />
-            <main id="main-content">{children}</main>
-          </div>
+          <Navbar />
+          <main id="main-content">{children}</main>
         </ThemeProvider>
       </body>
     </html>

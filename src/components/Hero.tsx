@@ -1,53 +1,50 @@
 import Link from 'next/link';
-import { ArrowDownRight, ArrowUpRight, Terminal } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { HERO_SLOS, SITE_CONFIG } from '@/data/portfolio';
-import { CloudMesh3D } from './CloudMesh3D';
 
 export function Hero() {
   return (
-    <section className="hero-band">
+    <section className="hero-section">
       <div className="container">
-        <div className="hero-grid">
-          <div>
-            <div className="eyebrow font-mono">
-              <Terminal size={14} />
-              <span>SITE RELIABILITY · CLOUD PLATFORM · DEVSECOPS</span>
-            </div>
-
-            <h1 className="hero-h1">
-              Engineering <span className="serif-accent">resilient</span> cloud infrastructure.
-            </h1>
-
-            <p className="hero-sub">
-              I’m <strong>{SITE_CONFIG.fullName}</strong>. I design multi-cloud Kubernetes platforms,
-              predictive autoscaling gates, real-time cloud security posture loops, and upstream Go
-              fixes across the CNCF ecosystem — where failover, compliance, and scale are proved in
-              CI before production ever feels them.
-            </p>
-
-            <div className="hero-cta-row">
-              <a href="#systems" className="btn-primary">
-                <span>Explore Systems</span>
-                <ArrowDownRight size={17} />
-              </a>
-              <a href="#lab" className="btn-secondary">
-                <span>Launch Runbook Lab</span>
-              </a>
-              <Link href="/contact" className="btn-secondary">
-                <span>Get in Touch</span>
-                <ArrowUpRight size={16} />
-              </Link>
-            </div>
-          </div>
-
-          <CloudMesh3D />
+        <div className="hero-eyebrow font-mono">
+          <span className="status-dot" aria-hidden="true" />
+          <span>{SITE_CONFIG.fullName} · DevOps, SRE &amp; Cloud Platform</span>
         </div>
 
-        <div className="slo-strip" aria-label="Verified engineering benchmarks">
+        <h1 className="hero-title">
+          Engineering resilient multi-cloud platforms and automated reliability systems.
+        </h1>
+
+        <p className="hero-subtitle">
+          I architect AWS EKS and GCP GKE infrastructure, predictive KEDA autoscaling gates,
+          real-time cloud security posture remediation, and upstream Go fixes across the CNCF
+          ecosystem—proving failover and compliance in CI before production feels them.
+        </p>
+
+        <div className="hero-meta-strip font-mono">
+          <span className="hero-meta-item">Multi-Cloud · AWS EKS &amp; GCP GKE</span>
+          <span aria-hidden="true">/</span>
+          <span className="hero-meta-item">GitOps · Terraform · OPA/Rego</span>
+          <span aria-hidden="true">/</span>
+          <span className="hero-meta-item">Go · Python · OpenTelemetry</span>
+        </div>
+
+        <div className="hero-cta-row">
+          <a href="#systems" className="btn-solid">
+            <span>View Systems</span>
+            <ArrowDown size={15} />
+          </a>
+          <Link href="/contact" className="btn-outline">
+            <span>Get in Touch</span>
+            <ArrowUpRight size={15} />
+          </Link>
+        </div>
+
+        <div className="metrics-bar" aria-label="Verified engineering benchmarks">
           {HERO_SLOS.map((slo) => (
-            <div key={slo.label} className="slo-card">
-              <div className="slo-val font-mono">{slo.value}</div>
-              <div className="slo-label">{slo.label}</div>
+            <div key={slo.label} className="metric-cell">
+              <div className="metric-value font-mono">{slo.value}</div>
+              <div className="metric-label">{slo.label}</div>
             </div>
           ))}
         </div>
