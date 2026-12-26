@@ -1,0 +1,9 @@
+/* TEAM */
+Engineer: Rohith Reddy Karra
+Role: DevOps · SRE · Cloud Platform Engineer
+GitHub: https://github.com/RohitKarra
+LinkedIn: https://www.linkedin.com/in/rohith-reddy-karra-544450173/
+
+/* SITE */
+Stack: Next.js, React, TypeScript, Three.js
+Hosting: Vercel
