@@ -71,7 +71,7 @@ export function DrillExplorer({ drill }: DrillExplorerProps) {
       }
 
       const isDark = themeRef.current === 'dark';
-      const cobalt = isDark ? '#5b86ff' : '#1f4bff';
+      const cobalt = isDark ? '#2dd4bf' : '#0d9488';
       const red = isDark ? '#f43f5e' : '#e11d48';
 
       ctx.save();

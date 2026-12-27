@@ -10,8 +10,8 @@ const VERTEX_SHADER = `
   }
 `;
 
-// Authentic Ashima Arts 3D Simplex Noise (github.com/ashima/webgl-noise)
-// driving a living architectural topographic contour field.
+// Ashima Arts 3D Simplex Noise (github.com/ashima/webgl-noise)
+// Gradient-normalized hairline topographic contours over deep smoked graphite.
 const FRAGMENT_SHADER = `
   precision highp float;
 
@@ -91,14 +91,20 @@ const FRAGMENT_SHADER = `
 
   float fbm(vec3 p) {
     float val = 0.0;
-    float amp = 0.55;
+    float amp = 0.56;
     float freq = 1.0;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       val += amp * snoise(p * freq);
-      freq *= 2.02;
-      amp *= 0.48;
+      freq *= 2.0;
+      amp *= 0.46;
     }
     return val;
+  }
+
+  float elevation(vec2 p, float t, float scroll) {
+    vec3 q = vec3(p * 1.18, t + scroll * 0.28);
+    float warp = fbm(q);
+    return fbm(q + vec3(warp * 0.48, -warp * 0.36, t * 0.35)) * 0.5 + 0.5;
   }
 
   void main() {
@@ -106,65 +112,68 @@ const FRAGMENT_SHADER = `
     float aspect = u_resolution.x / max(u_resolution.y, 1.0);
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
-    // Subtle cursor gravity warp
+    // Subtle pointer ripple
     vec2 mouseP = (u_mouse - 0.5) * vec2(aspect, 1.0);
     float dist = length(p - mouseP);
-    float influence = exp(-dist * 2.4) * 0.24;
+    float influence = exp(-dist * 2.5) * 0.16;
+    vec2 wp = p + (p - mouseP) * influence;
 
-    float t = u_time * 0.14;
-    vec3 q = vec3(p * 1.35 + (p - mouseP) * influence, t + u_scroll * 0.35);
+    float t = u_time * 0.11;
+    float elev = elevation(wp, t, u_scroll);
 
-    // Domain-warped Ashima simplex field
-    float n1 = fbm(q);
-    float n2 = fbm(q + vec3(n1 * 0.65, -n1 * 0.45, t * 0.5));
-    float elev = n2 * 0.5 + 0.5;
+    // Finite-difference gradient so contour lines stay crisp & uniform width (zero fuzzy blobs)
+    float eps = 0.004;
+    float gx = (elevation(wp + vec2(eps, 0.0), t, u_scroll) - elev) / eps;
+    float gy = (elevation(wp + vec2(0.0, eps), t, u_scroll) - elev) / eps;
+    float grad = max(length(vec2(gx, gy)), 0.15);
 
-    // Fine architectural contour isolines
-    float freq = 14.0;
-    float linePhase = fract(elev * freq);
-    float line = smoothstep(0.0, 0.045, linePhase) * (1.0 - smoothstep(0.955, 1.0, linePhase));
-    float contour = 1.0 - line;
+    float bands = 11.0;
+    float dMinor = abs(fract(elev * bands) - 0.5) / (grad * bands);
+    float minorLine = 1.0 - smoothstep(0.0007, 0.0024, dMinor);
 
-    // Major index contours every 4th band
-    float majorPhase = fract(elev * (freq * 0.25));
-    float majorLine = 1.0 - smoothstep(0.0, 0.025, majorPhase) * (1.0 - smoothstep(0.975, 1.0, majorPhase));
+    float majorBands = 2.75;
+    float dMajor = abs(fract(elev * majorBands) - 0.5) / (grad * majorBands);
+    float majorLine = 1.0 - smoothstep(0.001, 0.0032, dMajor);
 
-    // Focus vignette so upper-right artwork shines without cluttering text
-    float glowMask = exp(-length(p - vec2(0.32, 0.18)) * 1.45);
-    float cursorGlow = exp(-dist * 3.1);
+    float cursorGlow = exp(-dist * 2.8);
+    float topRightGlow = exp(-length(p - vec2(0.42, 0.24)) * 1.45);
+    float bottomLeftGlow = exp(-length(p - vec2(-0.55, -0.32)) * 1.6);
 
-    // Dark studio palette: Obsidian + Cobalt + Warm Alabaster contours
-    vec3 darkBg = vec3(0.043, 0.047, 0.055);
-    vec3 darkCobalt = vec3(0.29, 0.48, 1.0);
-    vec3 darkMist = vec3(0.76, 0.80, 0.86);
+    // Refined Dark Palette: Velvety Smoked Graphite + Platinum Lines + Soft Glacial Teal
+    vec3 darkBase = vec3(0.072, 0.076, 0.086);      // #121316 deep graphite
+    vec3 darkWarm = vec3(0.105, 0.112, 0.128);      // soft elevated slate sheen
+    vec3 darkAccent = vec3(0.22, 0.78, 0.72);       // refined glacial teal (#38c7b8)
+    vec3 darkSilver = vec3(0.74, 0.78, 0.82);       // crisp platinum contour ink
 
-    // Light gallery palette: Warm Bone Paper + Klein Blue + Ink contours
-    vec3 lightBg = vec3(0.953, 0.937, 0.906);
-    vec3 lightCobalt = vec3(0.12, 0.29, 0.96);
-    vec3 lightInk = vec3(0.14, 0.16, 0.20);
+    // Refined Light Palette: Warm Studio Stone Paper + Slate Ink + Deep Teal
+    vec3 lightBase = vec3(0.955, 0.948, 0.934);
+    vec3 lightWarm = vec3(0.918, 0.912, 0.896);
+    vec3 lightAccent = vec3(0.06, 0.52, 0.48);
+    vec3 lightSilver = vec3(0.22, 0.25, 0.29);
 
-    vec3 bg = mix(darkBg, lightBg, u_light);
-    vec3 accent = mix(darkCobalt, lightCobalt, u_light);
-    vec3 ink = mix(darkMist, lightInk, u_light);
+    vec3 bg = mix(darkBase, lightBase, u_light);
+    vec3 sheen = mix(darkWarm, lightWarm, u_light);
+    vec3 accent = mix(darkAccent, lightAccent, u_light);
+    vec3 ink = mix(darkSilver, lightSilver, u_light);
 
-    vec3 col = bg;
+    // Soft atmospheric backdrop depth
+    vec3 col = mix(bg, sheen, topRightGlow * 0.65 + bottomLeftGlow * 0.35);
+    col = mix(col, accent, topRightGlow * (0.045 - u_light * 0.015) + cursorGlow * 0.04);
 
     if (u_mode < 0.5) {
-      // Topographic Contours Mode
-      float baseField = smoothstep(0.32, 0.82, elev);
-      col = mix(col, mix(col, accent, 0.11), baseField * (0.55 + glowMask * 0.65));
-      col = mix(col, ink, contour * (0.065 + glowMask * 0.09 + cursorGlow * 0.11));
-      col = mix(col, accent, majorLine * (0.14 + glowMask * 0.22 + cursorGlow * 0.26));
+      // Hairline Topographic Contours
+      col = mix(col, ink, minorLine * (0.085 + cursorGlow * 0.09));
+      col = mix(col, accent, majorLine * (0.16 + topRightGlow * 0.12 + cursorGlow * 0.18));
     } else {
-      // Liquid Atmospheric Field Mode
-      float ribbon = smoothstep(0.42, 0.58, elev) - smoothstep(0.58, 0.74, elev);
-      col = mix(col, accent, ribbon * (0.18 + glowMask * 0.16 + cursorGlow * 0.14));
-      col = mix(col, ink, contour * 0.045);
+      // Calm Silk Flow Field
+      float band = smoothstep(0.46, 0.54, elev) - smoothstep(0.54, 0.64, elev);
+      col = mix(col, accent, band * (0.12 + cursorGlow * 0.1));
+      col = mix(col, ink, minorLine * 0.045);
     }
 
-    // Subtle film dither to prevent gradient banding
+    // Subtle film dither
     float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    col += (grain - 0.5) * 0.012;
+    col += (grain - 0.5) * 0.01;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -236,8 +245,8 @@ export function TopographicShader({ mode }: TopographicShaderProps) {
 
     resize();
 
-    let mx = 0.65;
-    let my = 0.55;
+    let mx = 0.68;
+    let my = 0.58;
     let tmx = mx;
     let tmy = my;
     let scrollVal = 0;

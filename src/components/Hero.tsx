@@ -1,23 +1,75 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { SITE_CONFIG } from '@/data/portfolio';
+import { GlyphScramble } from './GlyphScramble';
+
+const ROTATING_SPECIALTIES = [
+  'MULTI-CLOUD KUBERNETES',
+  'SITE RELIABILITY ENGINEERING',
+  'PREDICTIVE AUTOSCALING',
+  'CLOUD SECURITY & DEVSECOPS',
+  'UPSTREAM CNCF INFRASTRUCTURE',
+];
 
 export function Hero() {
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setIdx((prev) => (prev + 1) % ROTATING_SPECIALTIES.length);
+    }, 3800);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
     <section id="intro" className="hero-stage">
       <div className="container">
         <div className="hero-kicker font-mono">
           <span className="pulse-beacon" aria-hidden="true" />
-          <span>DEVOPS · SITE RELIABILITY · CLOUD PLATFORM ENGINEERING</span>
+          <GlyphScramble
+            text="DEVOPS · SITE RELIABILITY · CLOUD PLATFORM ENGINEERING"
+            delay={80}
+            duration={900}
+            triggerOnView={false}
+          />
         </div>
 
         <div className="hero-layout">
           <div>
             <h1 className="hero-monument">
-              ROHITH
+              <GlyphScramble text="ROHITH" delay={140} duration={820} triggerOnView={false} />
               <br />
-              <span className="hero-monument-accent">KARRA</span>
+              <span className="hero-monument-accent">
+                <GlyphScramble text="KARRA" delay={300} duration={860} triggerOnView={false} />
+              </span>
             </h1>
+
+            <div
+              className="font-mono"
+              style={{
+                marginTop: 22,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 10,
+                fontSize: 'clamp(0.86rem, 1.3vw, 1.02rem)',
+                letterSpacing: '0.12em',
+                color: 'var(--cobalt)',
+              }}
+            >
+              <span aria-hidden="true" style={{ opacity: 0.6 }}>
+                +
+              </span>
+              <GlyphScramble
+                key={idx}
+                text={ROTATING_SPECIALTIES[idx]}
+                delay={0}
+                duration={760}
+                triggerOnView={false}
+              />
+            </div>
           </div>
 
           <div className="hero-companion">
@@ -53,7 +105,11 @@ export function Hero() {
           <div>
             <div
               className="font-display"
-              style={{ fontSize: 'clamp(1.5rem, 2.4vw, 2rem)', fontWeight: 700, letterSpacing: '-0.03em' }}
+              style={{
+                fontSize: 'clamp(1.5rem, 2.4vw, 2rem)',
+                fontWeight: 700,
+                letterSpacing: '-0.03em',
+              }}
             >
               607.5 ms
             </div>
@@ -65,7 +121,11 @@ export function Hero() {
           <div>
             <div
               className="font-display"
-              style={{ fontSize: 'clamp(1.5rem, 2.4vw, 2rem)', fontWeight: 700, letterSpacing: '-0.03em' }}
+              style={{
+                fontSize: 'clamp(1.5rem, 2.4vw, 2rem)',
+                fontWeight: 700,
+                letterSpacing: '-0.03em',
+              }}
             >
               −98.6%
             </div>
@@ -77,7 +137,11 @@ export function Hero() {
           <div>
             <div
               className="font-display"
-              style={{ fontSize: 'clamp(1.5rem, 2.4vw, 2rem)', fontWeight: 700, letterSpacing: '-0.03em' }}
+              style={{
+                fontSize: 'clamp(1.5rem, 2.4vw, 2rem)',
+                fontWeight: 700,
+                letterSpacing: '-0.03em',
+              }}
             >
               10 PRs
             </div>

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Check, CheckCircle2, Copy, Send } from 'lucide-react';
 import { SITE_CONFIG } from '@/data/portfolio';
 import { Footer } from '@/components/Footer';
+import { GlyphScramble } from '@/components/GlyphScramble';
 
 export default function ContactPage() {
   const [email, setEmail] = useState('');
@@ -65,7 +66,12 @@ export default function ContactPage() {
                 marginBottom: 16,
               }}
             >
-              Let&apos;s build something resilient.
+              <GlyphScramble
+                text="Let's build something resilient."
+                delay={100}
+                duration={880}
+                triggerOnView={false}
+              />
             </h1>
             <p style={{ fontSize: '1.04rem', color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
               Open to Senior and Staff DevOps, SRE, and Cloud Platform Engineering opportunities,

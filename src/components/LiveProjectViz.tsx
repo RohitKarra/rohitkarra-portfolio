@@ -50,7 +50,7 @@ export function LiveProjectViz({ kind }: LiveProjectVizProps) {
       const ink = isDark ? '#f2efe9' : '#111215';
       const muted = isDark ? 'rgba(242,239,233,0.42)' : 'rgba(17,18,21,0.42)';
       const lineSubtle = isDark ? 'rgba(242,239,233,0.12)' : 'rgba(17,18,21,0.12)';
-      const cobalt = isDark ? '#5b86ff' : '#1f4bff';
+      const cobalt = isDark ? '#2dd4bf' : '#0d9488';
       const green = isDark ? '#22c55e' : '#15803d';
       const red = isDark ? '#f43f5e' : '#e11d48';
       const active = altRef.current;
@@ -204,7 +204,7 @@ export function LiveProjectViz({ kind }: LiveProjectVizProps) {
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = !active ? cobalt : 'rgba(91,134,255,0.32)';
+        ctx.strokeStyle = !active ? cobalt : 'rgba(45,212,191,0.32)';
         ctx.lineWidth = !active ? 2.8 : 1.4;
         ctx.stroke();
 
@@ -247,7 +247,7 @@ export function LiveProjectViz({ kind }: LiveProjectVizProps) {
         ctx.moveTo(cx, cy);
         ctx.arc(cx, cy, maxR, angle - 0.45, angle);
         ctx.closePath();
-        ctx.fillStyle = active ? 'rgba(244,63,94,0.14)' : 'rgba(91,134,255,0.16)';
+        ctx.fillStyle = active ? 'rgba(244,63,94,0.14)' : 'rgba(45,212,191,0.15)';
         ctx.fill();
 
         // Resource nodes around orbit
@@ -362,7 +362,7 @@ export function LiveProjectViz({ kind }: LiveProjectVizProps) {
 
         // Hub connections
         pts.forEach((p, i) => {
-          ctx.strokeStyle = i % 2 === 0 ? 'rgba(91,134,255,0.38)' : lineSubtle;
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(45,212,191,0.38)' : lineSubtle;
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(cx, cy);

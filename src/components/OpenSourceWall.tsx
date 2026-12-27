@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { OPEN_SOURCE_PRS, type OpenSourcePR } from '@/data/portfolio';
+import { GlyphScramble } from './GlyphScramble';
 
 const CATEGORIES: ('All' | OpenSourcePR['category'])[] = [
   'All',
@@ -21,8 +22,12 @@ export function OpenSourceWall() {
       <div className="container">
         <div className="section-intro">
           <div>
-            <div className="section-label font-mono">02 / UPSTREAM OPEN SOURCE</div>
-            <h2 className="section-h2">CNCF &amp; Cloud-Native PRs</h2>
+            <div className="section-label font-mono">
+              <GlyphScramble text="02 / UPSTREAM OPEN SOURCE" duration={680} />
+            </div>
+            <h2 className="section-h2">
+              <GlyphScramble text="CNCF & Cloud-Native PRs" delay={120} duration={850} />
+            </h2>
           </div>
 
           <div className="filter-bar" role="group" aria-label="Filter open-source contributions">

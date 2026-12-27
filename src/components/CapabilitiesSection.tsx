@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { CAPABILITY_PILLARS, SITE_CONFIG } from '@/data/portfolio';
+import { GlyphScramble } from './GlyphScramble';
 
 export function CapabilitiesSection() {
   return (
@@ -8,11 +9,13 @@ export function CapabilitiesSection() {
       <div className="container">
         <div className="about-spread">
           <div>
-            <div className="section-label font-mono">03 / PROFILE &amp; PHILOSOPHY</div>
+            <div className="section-label font-mono">
+              <GlyphScramble text="03 / PROFILE & PHILOSOPHY" duration={680} />
+            </div>
             <h2 className="section-h2" style={{ marginBottom: 24 }}>
-              Built for failure,
+              <GlyphScramble text="Built for failure," delay={80} duration={780} />
               <br />
-              tuned for clarity.
+              <GlyphScramble text="tuned for clarity." delay={220} duration={820} />
             </h2>
 
             <p

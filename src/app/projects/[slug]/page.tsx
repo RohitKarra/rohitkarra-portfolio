@@ -6,6 +6,7 @@ import { PROJECTS, getProjectBySlug, SITE_CONFIG } from '@/data/portfolio';
 import { DrillExplorer } from '@/components/DrillExplorer';
 import { OpenSourceExplorer } from '@/components/OpenSourceExplorer';
 import { Footer } from '@/components/Footer';
+import { GlyphScramble } from '@/components/GlyphScramble';
 
 export function generateStaticParams() {
   return PROJECTS.map((p) => ({ slug: p.slug }));
@@ -72,7 +73,7 @@ export default async function ProjectCaseStudyPage({
                 marginBottom: 18,
               }}
             >
-              {project.title}
+              <GlyphScramble text={project.title} delay={80} duration={860} triggerOnView={false} />
             </h1>
             <p
               style={{

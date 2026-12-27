@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '@/data/portfolio';
 import { LiveProjectViz } from './LiveProjectViz';
+import { GlyphScramble } from './GlyphScramble';
 
 const DOMAINS: ('All' | ProjectItem['domain'])[] = [
   'All',
@@ -23,8 +24,12 @@ export function SystemsBento() {
       <div className="container">
         <div className="section-intro">
           <div>
-            <div className="section-label font-mono">01 / SELECTED WORK</div>
-            <h2 className="section-h2">Production-Shaped Systems</h2>
+            <div className="section-label font-mono">
+              <GlyphScramble text="01 / SELECTED WORK" duration={680} />
+            </div>
+            <h2 className="section-h2">
+              <GlyphScramble text="Production-Shaped Systems" delay={120} duration={850} />
+            </h2>
           </div>
 
           <div className="filter-bar" role="group" aria-label="Filter projects by domain">
