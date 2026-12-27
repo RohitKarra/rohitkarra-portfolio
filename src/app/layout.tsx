@@ -1,18 +1,26 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Syne, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { SITE_CONFIG } from '@/data/portfolio';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { ShaderProvider } from '@/components/ShaderContext';
 import { Navbar } from '@/components/Navbar';
 
-const geistSans = Geist({
+const syne = Syne({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-display',
   display: 'swap',
 });
 
-const geistMono = Geist_Mono({
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-body',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   variable: '--font-mono',
@@ -39,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-theme="dark"
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${syne.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -51,8 +59,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body data-theme="dark">
         <ThemeProvider>
-          <Navbar />
-          <main id="main-content">{children}</main>
+          <ShaderProvider>
+            <Navbar />
+            <main id="main-content" className="site-main">
+              {children}
+            </main>
+          </ShaderProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -14,25 +14,24 @@ const CATEGORIES: ('All' | OpenSourcePR['category'])[] = [
 
 export function OpenSourceExplorer() {
   const [selected, setSelected] = useState<'All' | OpenSourcePR['category']>('All');
-
   const filtered =
     selected === 'All'
       ? OPEN_SOURCE_PRS
       : OPEN_SOURCE_PRS.filter((pr) => pr.category === selected);
 
   return (
-    <div>
+    <div className="showcase-plate">
       <div
-        className="tab-strip"
+        className="filter-bar"
         role="group"
         aria-label="Filter pull requests by domain"
-        style={{ marginBottom: 16 }}
+        style={{ marginBottom: 20 }}
       >
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
             type="button"
-            className="tab-btn font-mono"
+            className="filter-tab font-mono"
             aria-pressed={selected === cat}
             onClick={() => setSelected(cat)}
           >
@@ -42,23 +41,23 @@ export function OpenSourceExplorer() {
         ))}
       </div>
 
-      <div className="row-list">
+      <div className="oss-ledger">
         {filtered.map((pr) => (
           <a
             key={`${pr.repo}-${pr.number}`}
             href={pr.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="oss-row"
+            className="oss-item"
           >
-            <div className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            <div className="font-mono" style={{ fontSize: '0.8rem', color: 'var(--cobalt)' }}>
               <span>{pr.repo}</span>
-              <span style={{ color: 'var(--text-muted)', marginLeft: 6 }}>#{pr.number}</span>
+              <span style={{ color: 'var(--ink-muted)', marginLeft: 6 }}>#{pr.number}</span>
             </div>
 
             <div>
-              <div className="oss-title">{pr.title}</div>
-              <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: 4 }}>
+              <div style={{ fontSize: '0.96rem', fontWeight: 600 }}>{pr.title}</div>
+              <p style={{ fontSize: '0.86rem', color: 'var(--ink-secondary)', marginTop: 4 }}>
                 {pr.summary}
               </p>
             </div>
@@ -70,14 +69,12 @@ export function OpenSourceExplorer() {
                 alignItems: 'center',
                 gap: 8,
                 fontSize: '0.73rem',
-                color: 'var(--text-muted)',
+                color: 'var(--ink-muted)',
                 whiteSpace: 'nowrap',
               }}
             >
               <span>{pr.category}</span>
-              <span>·</span>
-              <span>{pr.date}</span>
-              <ArrowUpRight size={13} />
+              <ArrowUpRight size={14} className="oss-arrow" />
             </div>
           </a>
         ))}

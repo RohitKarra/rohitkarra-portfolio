@@ -1,52 +1,90 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
-import { HERO_SLOS, SITE_CONFIG } from '@/data/portfolio';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { SITE_CONFIG } from '@/data/portfolio';
 
 export function Hero() {
   return (
-    <section className="hero-section">
+    <section id="intro" className="hero-stage">
       <div className="container">
-        <div className="hero-eyebrow font-mono">
-          <span className="status-dot" aria-hidden="true" />
-          <span>{SITE_CONFIG.fullName} · DevOps, SRE &amp; Cloud Platform</span>
+        <div className="hero-kicker font-mono">
+          <span className="pulse-beacon" aria-hidden="true" />
+          <span>DEVOPS · SITE RELIABILITY · CLOUD PLATFORM ENGINEERING</span>
         </div>
 
-        <h1 className="hero-title">
-          Engineering resilient multi-cloud platforms and automated reliability systems.
-        </h1>
+        <div className="hero-layout">
+          <div>
+            <h1 className="hero-monument">
+              ROHITH
+              <br />
+              <span className="hero-monument-accent">KARRA</span>
+            </h1>
+          </div>
 
-        <p className="hero-subtitle">
-          I architect AWS EKS and GCP GKE infrastructure, predictive KEDA autoscaling gates,
-          real-time cloud security posture remediation, and upstream Go fixes across the CNCF
-          ecosystem—proving failover and compliance in CI before production feels them.
-        </p>
+          <div className="hero-companion">
+            <p className="hero-statement">
+              Designing self-healing multi-cloud Kubernetes platforms, predictive autoscaling
+              gates, and automated security loops—where failover and compliance are proven in CI
+              before production ever feels them.
+            </p>
 
-        <div className="hero-meta-strip font-mono">
-          <span className="hero-meta-item">Multi-Cloud · AWS EKS &amp; GCP GKE</span>
-          <span aria-hidden="true">/</span>
-          <span className="hero-meta-item">GitOps · Terraform · OPA/Rego</span>
-          <span aria-hidden="true">/</span>
-          <span className="hero-meta-item">Go · Python · OpenTelemetry</span>
-        </div>
-
-        <div className="hero-cta-row">
-          <a href="#systems" className="btn-solid">
-            <span>View Systems</span>
-            <ArrowDown size={15} />
-          </a>
-          <Link href="/contact" className="btn-outline">
-            <span>Get in Touch</span>
-            <ArrowUpRight size={15} />
-          </Link>
-        </div>
-
-        <div className="metrics-bar" aria-label="Verified engineering benchmarks">
-          {HERO_SLOS.map((slo) => (
-            <div key={slo.label} className="metric-cell">
-              <div className="metric-value font-mono">{slo.value}</div>
-              <div className="metric-label">{slo.label}</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+              <a href="#work" className="btn-primary">
+                <span>Selected Work</span>
+                <ArrowDownRight size={17} />
+              </a>
+              <Link href="/contact" className="btn-ghost">
+                <span>Get in Touch</span>
+                <ArrowUpRight size={16} />
+              </Link>
+              <a
+                href={SITE_CONFIG.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight size={15} />
+              </a>
             </div>
-          ))}
+          </div>
+        </div>
+
+        <div className="hero-metrics-inline">
+          <div>
+            <div
+              className="font-display"
+              style={{ fontSize: 'clamp(1.5rem, 2.4vw, 2rem)', fontWeight: 700, letterSpacing: '-0.03em' }}
+            >
+              607.5 ms
+            </div>
+            <div className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', marginTop: 2 }}>
+              MULTI-CLOUD FAILOVER P99 · 0 LOST WRITES
+            </div>
+          </div>
+
+          <div>
+            <div
+              className="font-display"
+              style={{ fontSize: 'clamp(1.5rem, 2.4vw, 2rem)', fontWeight: 700, letterSpacing: '-0.03em' }}
+            >
+              −98.6%
+            </div>
+            <div className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', marginTop: 2 }}>
+              HTTP 504 TIMEOUTS UNDER 100K USER SURGE
+            </div>
+          </div>
+
+          <div>
+            <div
+              className="font-display"
+              style={{ fontSize: 'clamp(1.5rem, 2.4vw, 2rem)', fontWeight: 700, letterSpacing: '-0.03em' }}
+            >
+              10 PRs
+            </div>
+            <div className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--ink-muted)', marginTop: 2 }}>
+              UPSTREAM CNCF · ARGO · CROSSPLANE · OTEL
+            </div>
+          </div>
         </div>
       </div>
     </section>

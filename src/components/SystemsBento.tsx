@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PROJECTS, type ProjectItem } from '@/data/portfolio';
+import { LiveProjectViz } from './LiveProjectViz';
 
 const DOMAINS: ('All' | ProjectItem['domain'])[] = [
   'All',
@@ -15,24 +16,23 @@ const DOMAINS: ('All' | ProjectItem['domain'])[] = [
 
 export function SystemsBento() {
   const [domain, setDomain] = useState<'All' | ProjectItem['domain']>('All');
-
   const items = domain === 'All' ? PROJECTS : PROJECTS.filter((p) => p.domain === domain);
 
   return (
-    <section id="systems" className="section-band">
+    <section id="work" className="gallery-section">
       <div className="container">
-        <div className="section-header">
+        <div className="section-intro">
           <div>
-            <div className="section-index font-mono">01 / SYSTEMS &amp; BLUEPRINTS</div>
-            <h2 className="section-heading">Selected Engineering Work</h2>
+            <div className="section-label font-mono">01 / SELECTED WORK</div>
+            <h2 className="section-h2">Production-Shaped Systems</h2>
           </div>
 
-          <div className="tab-strip" role="group" aria-label="Filter projects by domain">
+          <div className="filter-bar" role="group" aria-label="Filter projects by domain">
             {DOMAINS.map((d) => (
               <button
                 key={d}
                 type="button"
-                className="tab-btn font-mono"
+                className="filter-tab font-mono"
                 aria-pressed={domain === d}
                 onClick={() => setDomain(d)}
               >
@@ -42,73 +42,72 @@ export function SystemsBento() {
           </div>
         </div>
 
-        <div className="row-list">
-          {items.map((project) => (
-            <article key={project.slug} className="timeline-row">
-              <div className="row-meta-col font-mono">
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-primary)', fontWeight: 500 }}>
-                  {project.adrCode}
-                </span>
-                <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                  {project.domain}
-                </span>
+        <div className="plate-stack">
+          {items.map((project, index) => (
+            <article key={project.slug} className="showcase-plate">
+              <div className="plate-meta-bar font-mono">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ color: 'var(--cobalt)', fontWeight: 600 }}>
+                    0{index + 1} / 0{items.length}
+                  </span>
+                  <span style={{ color: 'var(--ink-muted)' }}>{project.adrCode}</span>
+                  <span style={{ color: 'var(--ink-secondary)' }}>
+                    {project.domain.toUpperCase()}
+                  </span>
+                </div>
+
                 <span
                   style={{
-                    fontSize: '0.76rem',
-                    color: 'var(--accent)',
-                    marginTop: 6,
+                    color: 'var(--ink)',
+                    padding: '4px 11px',
+                    borderRadius: 999,
+                    border: '1px solid var(--cobalt-border)',
+                    background: 'var(--cobalt-soft)',
+                    fontWeight: 500,
                   }}
                 >
-                  {project.headlineMetric.value}
-                </span>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                  {project.headlineMetric.label}
+                  {project.headlineMetric.value} · {project.headlineMetric.label}
                 </span>
               </div>
 
-              <div>
-                <Link href={`/projects/${project.slug}`} className="row-title-link">
-                  <span>{project.title}</span>
-                  <ArrowUpRight size={16} className="arrow-nudge" />
-                </Link>
+              <div className="plate-grid">
+                <div>
+                  <h3 className="plate-title">{project.title}</h3>
+                  <p className="plate-summary">{project.summary}</p>
 
-                <p className="row-summary">{project.summary}</p>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 14,
-                  }}
-                >
-                  <div className="tech-pills">
+                  <div className="tag-row">
                     {project.tags.map((t) => (
-                      <span key={t} className="tech-pill font-mono">
+                      <span key={t} className="tag-item font-mono">
                         {t}
                       </span>
                     ))}
                   </div>
 
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 16 }}>
-                    <Link href={`/projects/${project.slug}`} className="link-subtle font-mono">
-                      <span>Case Study</span>
-                      <ArrowUpRight size={13} className="arrow-nudge" />
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="btn-primary"
+                      style={{ height: 42, padding: '0 18px', fontSize: '0.84rem' }}
+                    >
+                      <span>Case Study &amp; Drill</span>
+                      <ArrowRight size={15} />
                     </Link>
                     {project.repoUrl && (
                       <a
                         href={project.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="link-subtle font-mono"
+                        className="btn-ghost"
+                        style={{ height: 42, padding: '0 16px', fontSize: '0.84rem' }}
                       >
-                        <span>GitHub</span>
-                        <ArrowUpRight size={13} className="arrow-nudge" />
+                        <span>Source</span>
+                        <ArrowUpRight size={15} />
                       </a>
                     )}
                   </div>
                 </div>
+
+                <LiveProjectViz kind={project.blueprintKind} />
               </div>
             </article>
           ))}

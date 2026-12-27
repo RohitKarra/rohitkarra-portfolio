@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, CheckCircle2, Copy } from 'lucide-react';
+import { ArrowUpRight, Check, CheckCircle2, Copy, Send } from 'lucide-react';
 import { SITE_CONFIG } from '@/data/portfolio';
 import { Footer } from '@/components/Footer';
 
@@ -51,54 +51,73 @@ export default function ContactPage() {
 
   return (
     <>
-      <section style={{ padding: '68px 0 48px' }}>
+      <section className="case-shell">
         <div className="container">
-          <div style={{ maxWidth: 640, marginBottom: 44 }}>
-            <div className="section-index font-mono">CONTACT</div>
-            <h1 className="hero-title" style={{ fontSize: 'clamp(1.9rem, 3.6vw, 2.6rem)' }}>
-              Get in touch.
+          <div style={{ maxWidth: 680, marginBottom: 48 }}>
+            <div className="section-label font-mono">DIRECT DISPATCH</div>
+            <h1
+              className="font-display"
+              style={{
+                fontSize: 'clamp(2.4rem, 5vw, 3.8rem)',
+                fontWeight: 700,
+                lineHeight: 1.04,
+                letterSpacing: '-0.035em',
+                marginBottom: 16,
+              }}
+            >
+              Let&apos;s build something resilient.
             </h1>
-            <p className="hero-subtitle" style={{ marginBottom: 0 }}>
-              Open to Senior and Staff DevOps, SRE, and Cloud Platform Engineering roles,
-              infrastructure architecture discussions, and open-source collaboration.
+            <p style={{ fontSize: '1.04rem', color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
+              Open to Senior and Staff DevOps, SRE, and Cloud Platform Engineering opportunities,
+              architecture discussions, and upstream open-source collaboration.
             </p>
           </div>
 
-          <div className="contact-layout">
-            <div>
+          <div className="contact-grid">
+            <div className="showcase-plate" style={{ padding: 26 }}>
               <div
                 className="font-mono"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  fontSize: '0.75rem',
-                  color: 'var(--text-muted)',
-                  marginBottom: 16,
+                  fontSize: '0.74rem',
+                  color: 'var(--cobalt)',
+                  marginBottom: 18,
                 }}
               >
-                <span className="status-dot" aria-hidden="true" />
+                <span className="pulse-beacon" aria-hidden="true" />
                 DIRECT CHANNELS
               </div>
 
-              <div className="row-list">
-                <button type="button" onClick={copyEmail} className="channel-row">
+              <div className="oss-ledger">
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '16px 0',
+                    borderBottom: '1px solid var(--border)',
+                    textAlign: 'left',
+                  }}
+                >
                   <div>
-                    <div className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                    <div className="font-mono" style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>
                       EMAIL
                     </div>
-                    <div style={{ fontSize: '0.92rem', color: 'var(--text-primary)', marginTop: 2 }}>
-                      {SITE_CONFIG.email}
-                    </div>
+                    <div style={{ fontWeight: 600, marginTop: 2 }}>{SITE_CONFIG.email}</div>
                   </div>
-                  <span className="font-mono" style={{ fontSize: '0.74rem', color: copied ? 'var(--accent)' : 'var(--text-muted)' }}>
+                  <span className="font-mono" style={{ fontSize: '0.74rem', color: copied ? 'var(--signal-green)' : 'var(--ink-muted)' }}>
                     {copied ? (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <Check size={13} /> Copied
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <Check size={14} /> Copied
                       </span>
                     ) : (
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <Copy size={13} /> Copy
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <Copy size={14} /> Copy
                       </span>
                     )}
                   </span>
@@ -108,51 +127,60 @@ export default function ContactPage() {
                   href={SITE_CONFIG.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="channel-row"
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '16px 0',
+                    borderBottom: '1px solid var(--border)',
+                  }}
                 >
                   <div>
-                    <div className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                    <div className="font-mono" style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>
                       LINKEDIN
                     </div>
-                    <div style={{ fontSize: '0.92rem', color: 'var(--text-primary)', marginTop: 2 }}>
-                      Rohith Reddy Karra
-                    </div>
+                    <div style={{ fontWeight: 600, marginTop: 2 }}>Rohith Reddy Karra</div>
                   </div>
-                  <ArrowUpRight size={15} color="var(--text-muted)" />
+                  <ArrowUpRight size={16} color="var(--ink-muted)" />
                 </a>
 
                 <a
                   href={SITE_CONFIG.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="channel-row"
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '16px 0',
+                  }}
                 >
                   <div>
-                    <div className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                    <div className="font-mono" style={{ fontSize: '0.7rem', color: 'var(--ink-muted)' }}>
                       GITHUB
                     </div>
-                    <div style={{ fontSize: '0.92rem', color: 'var(--text-primary)', marginTop: 2 }}>
-                      github.com/RohitKarra
-                    </div>
+                    <div style={{ fontWeight: 600, marginTop: 2 }}>github.com/RohitKarra</div>
                   </div>
-                  <ArrowUpRight size={15} color="var(--text-muted)" />
+                  <ArrowUpRight size={16} color="var(--ink-muted)" />
                 </a>
               </div>
             </div>
 
-            <div className="surface-panel" style={{ padding: 24 }}>
+            <div className="showcase-plate" style={{ padding: 28 }}>
               {status === 'sent' ? (
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-                    <CheckCircle2 size={18} color="var(--accent)" />
-                    <strong style={{ fontSize: '1rem' }}>Message sent</strong>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                    <CheckCircle2 size={20} color="var(--signal-green)" />
+                    <strong className="font-display" style={{ fontSize: '1.2rem' }}>
+                      Message dispatched
+                    </strong>
                   </div>
-                  <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: 18 }}>
-                    Thanks for reaching out—I&apos;ll get back to you shortly.
+                  <p style={{ color: 'var(--ink-secondary)', marginBottom: 22 }}>
+                    Thanks for reaching out—I&apos;ll get back to you soon.
                   </p>
                   <button
                     type="button"
-                    className="btn-outline"
+                    className="btn-ghost"
                     onClick={() => setStatus('idle')}
                   >
                     Send another message
@@ -172,18 +200,18 @@ export default function ContactPage() {
                     />
                   </div>
 
-                  <div style={{ marginBottom: 16 }}>
+                  <div style={{ marginBottom: 18 }}>
                     <label
                       htmlFor="email"
                       className="font-mono"
                       style={{
                         display: 'block',
                         fontSize: '0.73rem',
-                        color: 'var(--text-muted)',
-                        marginBottom: 6,
+                        color: 'var(--ink-muted)',
+                        marginBottom: 8,
                       }}
                     >
-                      EMAIL
+                      YOUR EMAIL
                     </label>
                     <input
                       id="email"
@@ -191,21 +219,21 @@ export default function ContactPage() {
                       required
                       maxLength={256}
                       placeholder="you@company.com"
-                      className="field-input"
+                      className="input-field"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
 
-                  <div style={{ marginBottom: 20 }}>
+                  <div style={{ marginBottom: 22 }}>
                     <label
                       htmlFor="message"
                       className="font-mono"
                       style={{
                         display: 'block',
                         fontSize: '0.73rem',
-                        color: 'var(--text-muted)',
-                        marginBottom: 6,
+                        color: 'var(--ink-muted)',
+                        marginBottom: 8,
                       }}
                     >
                       MESSAGE
@@ -215,8 +243,8 @@ export default function ContactPage() {
                       required
                       rows={5}
                       maxLength={4096}
-                      placeholder="Share details on the role, platform challenge, or project..."
-                      className="field-input"
+                      placeholder="Tell me about the role, system, or reliability challenge..."
+                      className="input-field"
                       style={{ resize: 'vertical' }}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
@@ -226,13 +254,14 @@ export default function ContactPage() {
                   {status === 'error' && feedback && (
                     <p
                       role="alert"
-                      style={{ color: 'var(--danger)', fontSize: '0.84rem', marginBottom: 14 }}
+                      style={{ color: 'var(--signal-red)', fontSize: '0.86rem', marginBottom: 16 }}
                     >
                       {feedback}
                     </p>
                   )}
 
-                  <button type="submit" className="btn-solid" disabled={status === 'sending'}>
+                  <button type="submit" className="btn-primary" disabled={status === 'sending'}>
+                    <Send size={15} />
                     <span>{status === 'sending' ? 'Sending...' : 'Send Message'}</span>
                   </button>
                 </form>

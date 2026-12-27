@@ -39,92 +39,102 @@ export default async function ProjectCaseStudyPage({
 
   return (
     <>
-      <article className="adr-article">
+      <article className="case-shell">
         <div className="container">
-          <div style={{ marginBottom: 24 }}>
-            <Link href="/#systems" className="link-subtle font-mono" style={{ fontSize: '0.78rem' }}>
+          <div style={{ marginBottom: 28 }}>
+            <Link
+              href="/#work"
+              className="font-mono"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: '0.78rem',
+                color: 'var(--ink-secondary)',
+              }}
+            >
               <ArrowLeft size={14} />
-              <span>Back to systems</span>
+              <span>BACK TO WORK</span>
             </Link>
           </div>
 
-          <div className="adr-meta font-mono">
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-              <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
-                {project.adrCode}
-              </span>
-              <span>/</span>
-              <span>{project.domain}</span>
-              <span>/</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--accent)' }}>
-                <span className="status-dot" aria-hidden="true" />
-                Verified in CI
-              </span>
+          <header style={{ maxWidth: 840, marginBottom: 40 }}>
+            <div className="section-label font-mono">
+              {project.adrCode} · {project.domain.toUpperCase()}
             </div>
-
-            {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-subtle"
-                style={{ fontSize: '0.78rem' }}
-              >
-                <span>github.com/RohitKarra/{project.repoName}</span>
-                <ArrowUpRight size={13} className="arrow-nudge" />
-              </a>
-            )}
-          </div>
-
-          <header style={{ maxWidth: 760, marginBottom: 36 }}>
             <h1
+              className="font-display"
               style={{
-                fontSize: 'clamp(1.85rem, 3.6vw, 2.65rem)',
-                fontWeight: 600,
+                fontSize: 'clamp(2.1rem, 4.8vw, 3.6rem)',
+                fontWeight: 700,
+                lineHeight: 1.04,
                 letterSpacing: '-0.035em',
-                lineHeight: 1.12,
-                color: 'var(--text-primary)',
-                marginBottom: 14,
+                marginBottom: 18,
               }}
             >
               {project.title}
             </h1>
             <p
               style={{
-                fontSize: '1.02rem',
+                fontSize: '1.1rem',
                 lineHeight: 1.65,
-                color: 'var(--text-secondary)',
-                marginBottom: 20,
+                color: 'var(--ink-secondary)',
+                marginBottom: 24,
               }}
             >
               {project.heroDescription}
             </p>
-            <div className="tech-pills">
-              {project.tags.map((t) => (
-                <span key={t} className="tech-pill font-mono">
-                  {t}
-                </span>
-              ))}
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                >
+                  <span>Explore Repository</span>
+                  <ArrowUpRight size={16} />
+                </a>
+              )}
+              <div className="tag-row" style={{ marginBottom: 0 }}>
+                {project.tags.map((t) => (
+                  <span key={t} className="tag-item font-mono">
+                    {t}
+                  </span>
+                ))}
+              </div>
             </div>
           </header>
 
           <section
-            className="metrics-bar"
-            style={{ marginBottom: 48 }}
-            aria-label="Key metrics"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+              gap: 14,
+              marginBottom: 48,
+            }}
+            aria-label="Key benchmarks"
           >
             {project.highlights.map((kpi) => (
-              <div key={kpi.label} className="metric-cell">
-                <div className="metric-value font-mono">{kpi.value}</div>
-                <div className="metric-label">{kpi.label}</div>
+              <div key={kpi.label} className="showcase-plate" style={{ padding: '20px 22px' }}>
+                <div
+                  className="font-display"
+                  style={{ fontSize: '1.65rem', fontWeight: 700, color: 'var(--cobalt)' }}
+                >
+                  {kpi.value}
+                </div>
+                <div className="font-mono" style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginTop: 4 }}>
+                  {kpi.label.toUpperCase()}
+                </div>
               </div>
             ))}
           </section>
 
           {project.drill && (
             <section style={{ marginBottom: 48 }}>
-              <div className="section-index font-mono" style={{ marginBottom: 12 }}>
-                INTERACTIVE SYSTEM DRILL
+              <div className="section-label font-mono" style={{ marginBottom: 14 }}>
+                INTERACTIVE ARCHITECTURE DRILL
               </div>
               <DrillExplorer drill={project.drill} />
             </section>
@@ -132,7 +142,7 @@ export default async function ProjectCaseStudyPage({
 
           {project.isOpenSource && (
             <section style={{ marginBottom: 48 }}>
-              <div className="section-index font-mono" style={{ marginBottom: 12 }}>
+              <div className="section-label font-mono" style={{ marginBottom: 14 }}>
                 UPSTREAM PULL REQUESTS
               </div>
               <OpenSourceExplorer />
@@ -141,13 +151,11 @@ export default async function ProjectCaseStudyPage({
 
           {project.benchmarks && (
             <section style={{ marginBottom: 48 }}>
-              <div className="section-index font-mono" style={{ marginBottom: 6 }}>
-                BENCHMARKS &amp; VERIFICATION
-              </div>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.84rem', marginBottom: 14 }}>
-                {project.benchmarks.caption}
-              </p>
-              <div className="surface-panel" style={{ overflowX: 'auto' }}>
+              <div className="showcase-plate" style={{ overflowX: 'auto' }}>
+                <div className="section-label font-mono">BENCHMARKS &amp; VERIFICATION</div>
+                <p style={{ color: 'var(--ink-secondary)', fontSize: '0.9rem', marginBottom: 20 }}>
+                  {project.benchmarks.caption}
+                </p>
                 <table className="bench-table">
                   <thead>
                     <tr>
@@ -161,17 +169,15 @@ export default async function ProjectCaseStudyPage({
                   <tbody>
                     {project.benchmarks.rows.map((row) => (
                       <tr key={row.metric}>
-                        <td style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
-                          {row.metric}
-                        </td>
+                        <td style={{ fontWeight: 500 }}>{row.metric}</td>
                         {row.baseline !== undefined ? (
                           <>
-                            <td className="font-mono" style={{ color: 'var(--text-muted)' }}>
+                            <td className="font-mono" style={{ color: 'var(--ink-muted)' }}>
                               {row.baseline}
                             </td>
                             <td
                               className="font-mono"
-                              style={{ color: 'var(--accent)', fontWeight: 500 }}
+                              style={{ color: 'var(--cobalt)', fontWeight: 600 }}
                             >
                               {row.value}
                             </td>
@@ -180,11 +186,11 @@ export default async function ProjectCaseStudyPage({
                           <>
                             <td
                               className="font-mono"
-                              style={{ color: 'var(--text-primary)', fontWeight: 500 }}
+                              style={{ color: 'var(--cobalt)', fontWeight: 600 }}
                             >
                               {row.value}
                             </td>
-                            <td className="font-mono" style={{ color: 'var(--text-muted)' }}>
+                            <td className="font-mono" style={{ color: 'var(--ink-secondary)' }}>
                               {row.target}
                             </td>
                           </>
@@ -197,65 +203,53 @@ export default async function ProjectCaseStudyPage({
             </section>
           )}
 
-          <section className="row-list" style={{ marginBottom: 44 }}>
-            {project.sections.map((sec, i) => (
-              <div key={sec.heading} className="timeline-row">
-                <div className="row-meta-col font-mono">
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                    0{i + 1} / NOTES
-                  </span>
-                </div>
-                <div>
-                  <h2
+          <section style={{ display: 'grid', gap: 20, marginBottom: 56 }}>
+            {project.sections.map((sec) => (
+              <div key={sec.heading} className="showcase-plate">
+                <h2
+                  className="font-display"
+                  style={{ fontSize: '1.45rem', fontWeight: 700, marginBottom: 12 }}
+                >
+                  {sec.heading}
+                </h2>
+                {sec.body.map((p, idxP) => (
+                  <p
+                    key={idxP}
                     style={{
-                      fontSize: '1.15rem',
-                      fontWeight: 600,
-                      letterSpacing: '-0.02em',
-                      color: 'var(--text-primary)',
-                      marginBottom: 10,
+                      fontSize: '0.98rem',
+                      lineHeight: 1.72,
+                      color: 'var(--ink-secondary)',
+                      marginBottom: idxP < sec.body.length - 1 ? 14 : 0,
                     }}
                   >
-                    {sec.heading}
-                  </h2>
-                  {sec.body.map((p, idxP) => (
-                    <p
-                      key={idxP}
-                      style={{
-                        fontSize: '0.94rem',
-                        lineHeight: 1.7,
-                        color: 'var(--text-secondary)',
-                        marginBottom: idxP < sec.body.length - 1 ? 12 : 0,
-                      }}
-                    >
-                      {p}
-                    </p>
-                  ))}
-                </div>
+                    {p}
+                  </p>
+                ))}
               </div>
             ))}
           </section>
 
           <div
+            className="showcase-plate"
             style={{
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'space-between',
               alignItems: 'center',
               gap: 16,
-              paddingTop: 12,
             }}
           >
             <div>
-              <div className="font-mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                NEXT · {nextProject.adrCode}
+              <div className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--cobalt)' }}>
+                NEXT CASE STUDY · {nextProject.adrCode}
               </div>
-              <div style={{ fontSize: '1.08rem', fontWeight: 600, marginTop: 2 }}>
+              <div className="font-display" style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: 4 }}>
                 {nextProject.title}
               </div>
             </div>
-            <Link href={`/projects/${nextProject.slug}`} className="btn-outline">
-              <span>Read Next</span>
-              <ArrowRight size={14} />
+            <Link href={`/projects/${nextProject.slug}`} className="btn-primary">
+              <span>Inspect Next</span>
+              <ArrowRight size={16} />
             </Link>
           </div>
         </div>

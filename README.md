@@ -1,10 +1,10 @@
-# Rohith Reddy Karra — DevOps, SRE & Cloud Platform Portfolio
+# Rohith Reddy Karra — Engineering Portfolio
 
-Minimal, dark-mode-first engineering portfolio built with Next.js App Router, TypeScript, and Geist typography (`#09090b` zinc-950 base, `#111113` surfaces, hairline `zinc-800/80` borders, and restrained `emerald-500` status accents).
+Bespoke Next.js + custom WebGL GLSL portfolio built around an **Ashima 3D Simplex Noise Topographic Shader** (`github.com/ashima/webgl-noise`), architectural **Syne + DM Sans + JetBrains Mono** editorial typography, Obsidian/Bone/Klein-Cobalt light & dark themes, and playable per-project live visualizations.
 
-## Highlights
+## Signature Features
 
-- **Ultra-Slim Sticky Header & `⌘K` Command Menu**: Quick keyboard navigation across systems, open-source PRs, theme switching, and one-click email copy.
-- **Editorial Left-Aligned Hero**: Clear positioning, inline domain metadata, and hairline-divided SLO benchmark strip.
-- **Border-Separated System & Open-Source Rows**: Scannable left-aligned monospace metadata columns (`ADR-001`–`ADR-005`), impact summaries, monochrome tech pills, and direct links to interactive ADR case studies and GitHub PRs.
-- **Verification Evidence & Interactive Drills**: Calm tabbed verification logs on the home page plus playable system drills and benchmark tables on each `/projects/[slug]` ADR page.
+- **Real-Time Ashima 3D Simplex Noise GLSL Backdrop**: GPU-accelerated flowing topographic elevation contours reacting smoothly to pointer gravity and scroll depth, with live HUD toggles (`contours` / `flow` / `still`).
+- **Corner-Anchored Architectural HUD**: Floating monogram pill, minimal top-right nav + `⌘K` command palette, bottom-left live scroll chapter indicator, and bottom-right shader controls.
+- **Interactive Showcase Plates**: Each flagship system includes its own playable canvas visualization right in the gallery (`Simulate Failover`, `Compare Reactive CPU vs KEDA`, `Inject S3 Drift`, `Inject EICAR`, and `CNCF Constellation`), paired with full deep-dive ADR case studies at `/projects/[slug]`.
+- **Upstream CNCF Ledger**: Filterable directory of 10 real pull requests across Argo Rollouts, Crossplane, Flux CD, OpenTelemetry, OPA Gatekeeper, Akuity Kargo, Pyrra, and Checkmarx KICS.
